@@ -15,7 +15,6 @@
 [![Languages](https://img.shields.io/badge/Languages-ENG%20%7C%20PT--BR-2563eb?style=for-the-badge)](#customization-and-settings)
 [![License](https://img.shields.io/badge/License-Proprietary-1f2937?style=for-the-badge)](LICENSE)
 [![Releases](https://img.shields.io/github/v/release/Eduardo0w/ouroboros-hub?style=for-the-badge&color=d4af37)](../../releases/latest)
-![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-13111c?style=flat-square&logo=windows&logoColor=eceaf6)
 
 [Download Latest](../../releases/latest) • [Screenshots](#screenshots) • [Ouroboros Shield](#ouroboros-shield) • [Privacy](#privacy-and-security) • [Report Bug](../../issues)
 
