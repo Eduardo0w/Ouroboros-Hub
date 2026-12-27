@@ -8,12 +8,13 @@
 # Ouroboros Hub
 
 **Ultra-lightweight desktop hub for Windows built with Rust + Tauri v2 — unified game & emulator library, local DNS engine (Ouroboros Shield), disk analyzer, process monitor, and on-demand utilities with zero telemetry.**
-
+![Tauri v2](https://img.shields.io/badge/Framework-Tauri%20v2-10b981?style=flat-square&logo=tauri&logoColor=ffffff)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](../../releases/latest)
 [![Engine](https://img.shields.io/badge/Core-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white)](#ouroboros-shield)
 [![Languages](https://img.shields.io/badge/Languages-ENG%20%7C%20PT--BR-2563eb?style=for-the-badge)](#customization-and-settings)
 [![License](https://img.shields.io/badge/License-Proprietary-1f2937?style=for-the-badge)](LICENSE)
 [![Releases](https://img.shields.io/github/v/release/Eduardo0w/ouroboros-hub?style=for-the-badge&color=d4af37)](../../releases/latest)
+![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-13111c?style=flat-square&logo=windows&logoColor=eceaf6)
 
 [Download Latest](../../releases/latest) • [Screenshots](#screenshots) • [Ouroboros Shield](#ouroboros-shield) • [Privacy](#privacy-and-security) • [Report Bug](../../issues)
 
