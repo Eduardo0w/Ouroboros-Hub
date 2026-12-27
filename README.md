@@ -9,6 +9,7 @@
 
 **Hub desktop ultraleve para Windows feito em Rust + Tauri v2 — biblioteca unificada de jogos e emuladores, motor DNS local (Ouroboros Shield), analisador de disco, monitor de processos e utilitários sob demanda com zero telemetria.**
 
+![Tauri v2](https://img.shields.io/badge/Framework-Tauri%20v2-10b981?style=for-the-badge&logo=tauri&logoColor=ffffff)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](../../releases/latest)
 [![Engine](https://img.shields.io/badge/Core-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white)](#ouroboros-shield)
 [![Idiomas](https://img.shields.io/badge/Idiomas-PT--BR%20%7C%20ENG-2563eb?style=for-the-badge)](#personalização-e-configurações)
