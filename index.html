@@ -1349,7 +1349,7 @@
             desc: "Bloqueie anúncios, pop-ups e rastreadores no Windows inteiro e no navegador com controle em 1 clique.",
             bullets: [
               ["Perfis leves para jogos", "Escolha o ritmo de atualização ou modo Ultra-Light para manter o máximo de FPS."],
-              ["Modo Sem UAC opcional", "Autorize uma vez para ligar e desligar sem janelas repetitivas e sem desativar o UAC do Windows."],
+              ["Modo Sem UAC opcional", "Autorize uma única vez para ligar e desligar sem janelas repetitivas e sem desativar o UAC do Windows."],
               ["Histórico e lista branca", "Veja o que foi bloqueado na hora e libere qualquer site confiável em segundos."]
             ]
           },
@@ -1727,7 +1727,7 @@
         });
       });
 
-      // Auto-detect GitHub repo & sync latest Release
+      // Auto-detect GitHub repo & sync latest Release (with 30-min cache)
       var owner = DEFAULT_OWNER;
       var repo = DEFAULT_REPO;
       try {
@@ -1745,26 +1745,56 @@
         document.querySelectorAll(".js-dl-link, .js-dl-direct").forEach(function (el) { el.href = relUrl; });
       } catch (e) {}
 
+      function applyRelease(data) {
+        if (!data || !data.tag) return;
+        document.querySelectorAll(".js-version").forEach(function (el) { el.textContent = data.tag; });
+        if (data.url) {
+          document.querySelectorAll(".js-dl-direct").forEach(function (el) { el.href = data.url; });
+        }
+        if (data.name) {
+          document.getElementById("psCmd").textContent = 'Get-FileHash "' + data.name + '" -Algorithm SHA256';
+        }
+        if (typeof data.size === "number") {
+          document.getElementById("dlSize").textContent = "Windows x64 • " + (data.size / (1024 * 1024)).toFixed(1) + " MB";
+        }
+        if (data.sha) {
+          document.getElementById("shaVal").textContent = data.sha;
+        }
+      }
+
       if (window.location.protocol.indexOf("http") === 0 && window.fetch) {
-        fetch("https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/releases/latest", {
-          headers: { Accept: "application/vnd.github+json" }
-        })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (rel) {
-            if (!rel || !rel.tag_name) return;
-            document.querySelectorAll(".js-version").forEach(function (el) { el.textContent = rel.tag_name; });
-            var exe = Array.isArray(rel.assets) ? rel.assets.find(function (a) { return /setup\.exe$/i.test(a.name); }) : null;
-            if (exe) {
-              document.querySelectorAll(".js-dl-direct").forEach(function (el) { el.href = exe.browser_download_url; });
-              document.getElementById("psCmd").textContent = 'Get-FileHash "' + exe.name + '" -Algorithm SHA256';
-              document.getElementById("dlSize").textContent = "Windows x64 • " + (exe.size / (1024 * 1024)).toFixed(1) + " MB";
-            }
-            if (typeof rel.body === "string") {
-              var m = rel.body.match(/\b([A-Fa-f0-9]{64})\b/);
-              if (m) document.getElementById("shaVal").textContent = m[1].toUpperCase();
-            }
+        var CACHE_KEY = "oh-rel-cache:" + owner + "/" + repo;
+        var CACHE_TTL = 30 * 60 * 1000;
+        var cached = null;
+        try {
+          cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        } catch (e) {}
+
+        if (cached && cached.tag) applyRelease(cached);
+
+        var cacheFresh = cached && typeof cached.ts === "number" && (Date.now() - cached.ts) < CACHE_TTL;
+        if (!cacheFresh) {
+          fetch("https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/releases/latest", {
+            headers: { Accept: "application/vnd.github+json" }
           })
-          .catch(function () {});
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (rel) {
+              if (!rel || !rel.tag_name) return;
+              var exe = Array.isArray(rel.assets) ? rel.assets.find(function (a) { return /setup\.exe$/i.test(a.name); }) : null;
+              var shaMatch = typeof rel.body === "string" ? rel.body.match(/\b([A-Fa-f0-9]{64})\b/) : null;
+              var data = {
+                ts: Date.now(),
+                tag: rel.tag_name,
+                url: exe ? exe.browser_download_url : "",
+                name: exe ? exe.name : "",
+                size: exe ? exe.size : null,
+                sha: shaMatch ? shaMatch[1].toUpperCase() : ""
+              };
+              applyRelease(data);
+              try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+            })
+            .catch(function () {});
+        }
       }
     })();
   </script>
