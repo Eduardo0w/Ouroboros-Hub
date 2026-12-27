@@ -1,4 +1,7 @@
 <div align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/PT--BR-Portugu%C3%AAs-d4af37?style=for-the-badge" alt="Português (Atual)" /></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/EN-English-1f2937?style=for-the-badge" alt="Switch to English" /></a>
+</div>
 
 # Ouroboros Hub
 
@@ -109,7 +112,7 @@ O **Ouroboros Shield** combina bloqueio a nível de sistema (DNS local em Rust) 
 > **Aviso do Windows SmartScreen:** por ser um projeto independente sem certificado pago de assinatura de código, o Windows pode exibir a tela *"O Windows protegeu o computador"* na primeira execução. Clique em **Mais informações → Executar assim mesmo** e, se desejar, confira o hash `SHA-256` publicado na descrição da Release antes de instalar:
 >
 > ```powershell
-> Get-FileHash "Ouroboros-Hub_2.7.7_x64-setup.exe" -Algorithm SHA256
+> Get-FileHash "Ouroboros-Hub_2.7.9_x64-setup.exe" -Algorithm SHA256
 > ```
 
 **Requisitos:** Windows 10 ou Windows 11 (64-bit) e Microsoft Edge WebView2 Runtime (já incluso no Windows 11).
