@@ -12,10 +12,10 @@
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](../../releases/latest)
 [![Engine](https://img.shields.io/badge/Core-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white)](#ouroboros-shield)
 [![Languages](https://img.shields.io/badge/Languages-ENG%20%7C%20PT--BR-2563eb?style=for-the-badge)](#customization-and-settings)
-[![License](https://img.shields.io/badge/License-Proprietary-1f2937?style=for-the-badge)](#license-and-copyright)
+[![License](https://img.shields.io/badge/License-Proprietary-1f2937?style=for-the-badge)](LICENSE)
 [![Releases](https://img.shields.io/github/v/release/Eduardo0w/ouroboros-hub?style=for-the-badge&color=d4af37)](../../releases/latest)
 
-[⬇️ Download Latest](../../releases/latest) • [🖼️ Screenshots](#screenshots) • [🛡️ Ouroboros Shield](#ouroboros-shield) • [🔒 Privacy](#privacy-and-security) • [🐛 Report Bug](../../issues)
+[Download Latest](../../releases/latest) • [Screenshots](#screenshots) • [Ouroboros Shield](#ouroboros-shield) • [Privacy](#privacy-and-security) • [Report Bug](../../issues)
 
 </div>
 
@@ -66,19 +66,19 @@
 
 ## Key Features
 
-### 🎮 Library, Statistics and Profile
+### Library, Statistics and Profile
 - **Automatic detection across 10 platforms:** syncs games, playtime, and emulators (*Steam, Epic Games, GOG Galaxy, Riot Client, EA App, Ubisoft, Battle.net, Rockstar, Xbox App, and HoYoPlay*), plus **Deep Emulator Scan** and manual game/app entries.
 - **No-Pressure Mode & Collections:** browse in grid or list view, pin favorites to Home, build custom collections, and track your full playtime ranking.
-- **Customizable profile (optional):** use 100% of features locally with no account, or sign in to unlock a custom banner/avatar profile, draggable **8-game showcase**, **PNG Card** export, friends list, and **Discord Rich Presence**.
+- **Customizable profile (optional):** use all features locally with no account, or sign in to unlock a custom banner/avatar profile, draggable **8-game showcase**, **PNG Card** export, friends list, and **Discord Rich Presence**.
 - **On-demand integrations:** supports **RetroAchievements** and **Official Deals (IsThereAnyDeal)** with keys stored exclusively on your PC (protected via Windows DPAPI), plus **P2P / Radmin Groups** with screen sharing across 5 smart bitrate presets (`Auto`, `Eco`, `Standard`, `High`, and `Ultra`).
 
-### 🖥️ Ultra-Lightweight System Utilities
+### Ultra-Lightweight System Utilities
 - **Home & Mini-HUD:** live CPU, GPU (with temperature), RAM, and network graphs, clock, recent games, and a floating Mini-HUD with a global shortcut (`Alt+O`).
 - **Disk Space:** maps drives and folders with an interactive chart, quick shortcuts (*Desktop, Downloads, Documents, AppData*), and safe Recycle Bin removal with locks on critical system directories.
 - **Processes & Resources:** grouped process list with name or PID filtering, optional hiding of system processes, and quick *End Task* control.
 - **Zero background bloat:** modules, telemetry, and auxiliary windows consume resources only while open; closing or switching tabs releases RAM and GPU immediately.
 
-### 🎨 Customization and Settings
+### Customization and Settings
 - **Instant ENG and PT-BR switching:** live language toggle across the main interface, Mini-HUD, PiP, system tray, and browser extension — no restart required.
 - **Deep visual customization:** **81 built-in themes**, **16 UI/Mini-HUD styles**, **9 Ouroboros serpent variants**, plus a full editor for colors, borders, and wallpaper.
 - **Modular, reorderable sidebar:** choose exactly which tabs and modules appear under *Tabs & Visible Modules* and drag any sidebar button into your preferred order.
@@ -94,10 +94,10 @@
 **Ouroboros Shield** combines system-wide filtering (local Rust DNS engine) with browser-level protection while keeping memory and CPU usage minimal.
 
 - **Local DNS engine (`127.0.0.1:53`):** filters ads, telemetry, and trackers across Windows (IPv4 and IPv6) before traffic leaves your PC.
-- **Headless Mode (0% GPU when Hub is closed):** closing the main window with Shield enabled fully shuts down the WebView2 UI while the DNS engine and extension stay active in the system tray.
+- **Headless Mode (`0% GPU` when Hub is closed):** closing the main window with Shield enabled fully shuts down the WebView2 UI while the DNS engine and extension stay active in the system tray.
 - **CNAME Uncloaking (RFC 1035):** inspects DNS responses to detect and block trackers disguised under first-party subdomains.
 - **Native DNS Rebind Protection:** inspects upstream `A` and `AAAA` responses and blocks external domains attempting to resolve to private or loopback IPs (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `::1`, ULA/link-local, and IPv4-mapped addresses), preserving local network access and your whitelist.
-- **HaGeZi Multi PRO (~240k domains):** downloaded on demand directly from official sources, with custom whitelist support.
+- **HaGeZi Multi PRO (`~240k` domains):** downloaded on demand directly from official sources, with custom whitelist support.
 - **Complementary extension (Manifest V3):** additional browser layer (in **ENG** and **PT-BR**) for cosmetic filtering and URL rules synced over an authenticated local bridge.
 - **No-UAC Mode (on-demand service):** authorize once to toggle DNS without repeated prompts — when DNS is off, the `OuroborosShieldHelper` service stays stopped (`Stopped / Manual`), using **0 MB RAM and 0% CPU**.
 - **Automatic Fail-Safe:** restores your original DNS settings (DHCP or static) automatically when closing the Hub, ending the task in Task Manager, shutting down Windows, or recovering from power loss.
@@ -111,6 +111,7 @@
 2. Run the installer and launch **Ouroboros Hub**.
 3. *(Optional, recommended)* In the **Shield** tab, click **Authorize No-UAC Mode** once to enable the on-demand service and silent fail-safe.
 
+> [!NOTE]
 > **Windows SmartScreen Notice:** as an independent project without a paid code-signing certificate, Windows may display *"Windows protected your PC"* on first launch. Click **More info → Run anyway** and, if you'd like, verify the `SHA-256` hash listed on the Release page before installing:
 >
 > ```powershell
@@ -141,6 +142,6 @@ The local DNS engine in **Ouroboros Shield** uses blocklists maintained by **[Ha
 
 ## License and Copyright
 
-**Copyright © 2026 Ouroboros Hub. All Rights Reserved.**
+**Copyright © 2026 Eduardo0w (Ouroboros Hub). All Rights Reserved.**
 
-This repository is intended solely for project presentation, documentation, bug tracking (**Issues**), and distribution of official installers (**Releases**). Ouroboros Hub source code is proprietary and closed-source. Personal use of official binaries is free; unauthorized redistribution, binary modification, or reverse engineering is not permitted without prior permission from the author.
+This repository is intended solely for project presentation, documentation, bug tracking (**Issues**), and distribution of official installers (**Releases**). Ouroboros Hub source code is proprietary and closed-source. Personal use of official binaries is free; unauthorized redistribution, binary modification, or reverse engineering is not permitted without prior permission from the author. See the [`LICENSE`](LICENSE) file for full terms.
