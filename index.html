@@ -6,7 +6,7 @@
   <title>Ouroboros Hub — Central de Jogos, Sistema e Bloqueador DNS para Windows</title>
   <meta name="description" content="Ouroboros Hub: organize todos os seus jogos em um só lugar, monitore o PC e bloqueie anúncios e rastreadores no Windows inteiro sem pesar nos jogos." />
   <meta name="theme-color" content="#0e0c14" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2312101a'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%238b6eff' stroke-width='4.5' stroke-dasharray='94 24' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='10' fill='none' stroke='%2334d399' stroke-width='2.5'/%3E%3Ccircle cx='49' cy='23' r='3.5' fill='%23e2e0f5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="assets/Ouro.png" />
 
   <style>
     :root {
@@ -90,9 +90,13 @@
       letter-spacing: 0.08em;
       color: var(--text);
     }
-    .brand-icon { width: 26px; height: 26px; flex-shrink: 0; }
-    .brand-ring { transform-origin: 50% 50%; animation: slowSpin 24s linear infinite; }
-    @keyframes slowSpin { to { transform: rotate(360deg); } }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      object-fit: contain;
+      mix-blend-mode: screen;
+    }
 
     .hud-nav {
       display: flex;
@@ -394,19 +398,31 @@
       gap: 14px;
     }
     .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 6px 8px 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 6px;
+    }
+    .side-brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      object-fit: contain;
+      mix-blend-mode: screen;
     }
     .side-brand strong {
       display: block;
       font-family: var(--font-mono);
       font-size: 0.85rem;
       letter-spacing: 0.08em;
+      line-height: 1.2;
     }
     .side-brand span {
+      display: block;
       font-family: var(--font-mono);
-      font-size: 0.67rem;
+      font-size: 0.65rem;
       letter-spacing: 0.08em;
       color: var(--text-dim);
       text-transform: uppercase;
@@ -782,9 +798,8 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      padding: 0 16px 16px;
+      padding: 14px 16px 16px;
       border-top: 1px solid var(--border);
-      padding-top: 14px;
     }
     .tech-item {
       background: var(--bg-panel);
@@ -927,7 +942,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .brand-ring, .status-dot { animation: none !important; }
+      .status-dot { animation: none !important; }
     }
   </style>
 </head>
@@ -937,13 +952,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="#top">
-        <svg class="brand-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <g class="brand-ring">
-            <circle cx="20" cy="20" r="15" stroke="#8b6eff" stroke-width="2.6" stroke-dasharray="72 22" stroke-linecap="round"/>
-            <circle cx="33" cy="12" r="2.5" fill="#eceaf6"/>
-          </g>
-          <circle cx="20" cy="20" r="7.5" stroke="#34d399" stroke-width="1.8"/>
-        </svg>
+        <img class="brand-icon" src="assets/Ouro.png" alt="Ouroboros Hub" />
         <span>OUROBOROS HUB</span>
       </a>
 
@@ -1047,8 +1056,11 @@
             <aside class="hub-sidebar">
               <div>
                 <div class="side-brand">
-                  <strong>OUROBOROS</strong>
-                  <span>SYSTEM &amp; GAME HUB</span>
+                  <img class="side-brand-icon" src="assets/Ouro.png" alt="Ouroboros" />
+                  <div>
+                    <strong>OUROBOROS</strong>
+                    <span>SYSTEM &amp; GAME HUB</span>
+                  </div>
                 </div>
                 <div class="side-section">MENU</div>
                 <div class="side-nav" role="tablist" aria-label="Hub Screens">
