@@ -8,6 +8,7 @@
 # Ouroboros Hub
 
 **Ultra-lightweight desktop hub for Windows built with Rust + Tauri v2 — unified game & emulator library, local DNS engine (Ouroboros Shield), disk analyzer, process monitor, and on-demand utilities with zero telemetry.**
+
 ![Tauri v2](https://img.shields.io/badge/Framework-Tauri%20v2-10b981?style=flat-square&logo=tauri&logoColor=ffffff)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](../../releases/latest)
 [![Engine](https://img.shields.io/badge/Core-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white)](#ouroboros-shield)
