@@ -6,7 +6,7 @@
   <title>Ouroboros Hub — Central de Jogos, Sistema e Bloqueador DNS para Windows</title>
   <meta name="description" content="Ouroboros Hub: organize todos os seus jogos em um só lugar, monitore o PC e bloqueie anúncios e rastreadores no Windows inteiro sem pesar nos jogos." />
   <meta name="theme-color" content="#0e0c14" />
-  <link rel="icon" type="image/png" href="assets/Ouro.png" />
+  <link rel="icon" type="image/png" href="assets/ouroboros-icon.png" />
 
   <style>
     :root {
@@ -96,6 +96,10 @@
       flex-shrink: 0;
       object-fit: contain;
       mix-blend-mode: screen;
+      animation: slowSpin 24s linear infinite;
+    }
+    @keyframes slowSpin {
+      to { transform: rotate(360deg); }
     }
 
     .hud-nav {
@@ -411,6 +415,7 @@
       flex-shrink: 0;
       object-fit: contain;
       mix-blend-mode: screen;
+      animation: slowSpin 24s linear infinite;
     }
     .side-brand strong {
       display: block;
@@ -501,11 +506,6 @@
       background: var(--bg-panel);
     }
     .pane-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
@@ -518,11 +518,6 @@
       margin: 0;
       font-size: 0.9rem;
       color: var(--text-muted);
-    }
-    .pane-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
     .icon-btn {
       height: 32px;
@@ -942,7 +937,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .status-dot { animation: none !important; }
+      .status-dot, .brand-icon, .side-brand-icon { animation: none !important; }
     }
   </style>
 </head>
@@ -952,7 +947,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="#top">
-        <img class="brand-icon" src="assets/Ouro.png" alt="Ouroboros Hub" />
+        <img class="brand-icon" src="assets/ouroboros-icon.png" alt="Ouroboros Hub" />
         <span>OUROBOROS HUB</span>
       </a>
 
@@ -1056,7 +1051,7 @@
             <aside class="hub-sidebar">
               <div>
                 <div class="side-brand">
-                  <img class="side-brand-icon" src="assets/Ouro.png" alt="Ouroboros" />
+                  <img class="side-brand-icon" src="assets/ouroboros-icon.png" alt="Ouroboros" />
                   <div>
                     <strong>OUROBOROS</strong>
                     <span>SYSTEM &amp; GAME HUB</span>
@@ -1084,16 +1079,8 @@
 
             <div class="hub-content">
               <div class="pane-head">
-                <div>
-                  <h3 id="paneTitle">Home e Mini-HUD</h3>
-                  <p id="paneDesc">Tudo o que importa do seu PC em uma tela limpa, com atalho rápido para jogos recentes.</p>
-                </div>
-                <div class="pane-controls">
-                  <button class="icon-btn" id="prevScreen" type="button" aria-label="Previous screen">&lt;</button>
-                  <span id="screenCounter" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);padding:0 4px;">1 / 8</span>
-                  <button class="icon-btn" id="nextScreen" type="button" aria-label="Next screen">&gt;</button>
-                  <button class="icon-btn" id="openZoomBtn" type="button" data-i18n="btnExpand">Ampliar</button>
-                </div>
+                <h3 id="paneTitle">Home e Mini-HUD</h3>
+                <p id="paneDesc">Tudo o que importa do seu PC em uma tela limpa, com atalho rápido para jogos recentes.</p>
               </div>
 
               <div class="stage-frame" id="stageFrame" role="button" tabindex="0" aria-label="Expand screenshot">
@@ -1499,7 +1486,7 @@
           tourKicker: "EXPLORE A INTERFACE", tourTitle: "Navegue pelas abas reais da Ouroboros Hub",
           tourSub: "Clique no menu lateral para ver cada tela do programa e clique na imagem para ampliar em tela cheia.",
           mHome: "Home", mLib: "Biblioteca", mStat: "Estatísticas", mProc: "Processos", mSet: "Aparência", mProf: "Perfil",
-          btnExpand: "Ampliar", clickZoom: "Clique para ampliar",
+          clickZoom: "Clique para ampliar",
           shTitle: "Proteção contra anúncios e rastreadores sem atrapalhar seus jogos",
           shSub: "Funciona no Windows inteiro e no navegador ao mesmo tempo, mantendo o PC leve e fácil de ligar ou desligar.",
           sh1K: "SISTEMA + NAVEGADOR", sh1T: "Bloqueio no PC inteiro",
@@ -1546,7 +1533,7 @@
           tourKicker: "EXPLORE THE INTERFACE", tourTitle: "Click through the real Ouroboros Hub screens",
           tourSub: "Pick any tab in the sidebar to see how it works, or click the screenshot to expand fullscreen.",
           mHome: "Home", mLib: "Library", mStat: "Statistics", mProc: "Processes", mSet: "Appearance", mProf: "Profile",
-          btnExpand: "Expand", clickZoom: "Click to expand",
+          clickZoom: "Click to expand",
           shTitle: "System-wide ad and tracker blocking that never slows down your games",
           shSub: "Protects Windows and your browser together while staying lightweight and effortless to toggle.",
           sh1K: "PC + BROWSER", sh1T: "Blocks ads everywhere",
@@ -1599,7 +1586,6 @@
         img.alt = copy.title;
         document.getElementById("paneTitle").textContent = copy.title;
         document.getElementById("paneDesc").textContent = copy.desc;
-        document.getElementById("screenCounter").textContent = (currentScreen + 1) + " / " + SCREENS.length;
 
         var bulletsBox = document.getElementById("paneBullets");
         bulletsBox.innerHTML = "";
@@ -1643,14 +1629,12 @@
         btn.addEventListener("click", function () { applyLang(btn.getAttribute("data-lang")); });
       });
 
-      // Sidebar & prev/next controls
+      // Sidebar controls
       document.querySelectorAll(".side-item").forEach(function (btn) {
         btn.addEventListener("click", function () {
           renderScreen(Number(btn.getAttribute("data-screen")));
         });
       });
-      document.getElementById("prevScreen").addEventListener("click", function () { renderScreen(currentScreen - 1); });
-      document.getElementById("nextScreen").addEventListener("click", function () { renderScreen(currentScreen + 1); });
 
       applyLang(currentLang);
 
@@ -1685,8 +1669,14 @@
         syncLb();
       }
 
-      document.getElementById("stageFrame").addEventListener("click", function () { openLb(currentScreen); });
-      document.getElementById("openZoomBtn").addEventListener("click", function () { openLb(currentScreen); });
+      var stageFrame = document.getElementById("stageFrame");
+      stageFrame.addEventListener("click", function () { openLb(currentScreen); });
+      stageFrame.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLb(currentScreen);
+        }
+      });
       document.getElementById("lbClose").addEventListener("click", closeLb);
       document.getElementById("lbPrev").addEventListener("click", function () { stepLb(-1); });
       document.getElementById("lbNext").addEventListener("click", function () { stepLb(1); });
