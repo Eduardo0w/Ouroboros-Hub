@@ -1,1 +1,2055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ouroboros Hub — Ultra-Lightweight Windows Hub &amp; Local DNS Shield</title>
+  <meta name="description" content="Ouroboros Hub: central desktop ultraleve para Windows feita em Rust + Tauri v2 com biblioteca unificada, Ouroboros Shield (DNS local + Rebind Protection) e zero telemetria." />
+  <meta name="theme-color" content="#0a0911" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d0b17'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23d4af37' stroke-width='4.5' stroke-dasharray='96 24' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%237c5cff' stroke-width='2.5' opacity='0.85'/%3E%3Ccircle cx='49' cy='24' r='3.5' fill='%23d4af37'/%3E%3C/svg%3E" />
 
+  <style>
+    :root {
+      --bg: #090810;
+      --bg-elev: #110f1c;
+      --bg-card: rgba(18, 16, 29, 0.76);
+      --bg-card-solid: #131120;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f2f8;
+      --text-muted: #a19eb4;
+      --text-dim: #74708a;
+      --accent: #7c5cff;
+      --accent-soft: rgba(124, 92, 255, 0.16);
+      --accent-glow: rgba(124, 92, 255, 0.34);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #f87171;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --max-w: 1180px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "Segoe UI Variable", "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top scroll progress */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 120;
+      pointer-events: none;
+      background: transparent;
+    }
+    .scroll-progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.08s linear;
+    }
+
+    /* Ambient background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, #000 35%, transparent 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.42;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 560px;
+      height: 560px;
+      top: -180px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(124, 92, 255, 0.55), transparent 70%);
+      animation: driftA 20s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      top: 160px;
+      right: -160px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.28), transparent 70%);
+      animation: driftB 24s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 620px;
+      height: 620px;
+      bottom: -240px;
+      left: 30%;
+      background: radial-gradient(circle, rgba(94, 67, 212, 0.28), transparent 70%);
+      animation: driftA 28s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes driftA {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(42px, 30px, 0) scale(1.08); }
+    }
+    @keyframes driftB {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(-48px, 36px, 0) scale(1.06); }
+    }
+
+    /* Layout helpers */
+    .container {
+      width: min(100% - 40px, var(--max-w));
+      margin-inline: auto;
+    }
+    section {
+      padding: 92px 0;
+      position: relative;
+    }
+    .section-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.04rem;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid transparent;
+      transition: background 0.3s var(--ease), border-color 0.3s var(--ease), backdrop-filter 0.3s var(--ease);
+    }
+    .nav.scrolled {
+      background: rgba(9, 8, 16, 0.78);
+      border-bottom-color: var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 0.96rem;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+    .brand-ring {
+      transform-origin: 50% 50%;
+      animation: slowSpin 18s linear infinite;
+    }
+    @keyframes slowSpin {
+      to { transform: rotate(360deg); }
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .nav-links a {
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.2s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s var(--ease);
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Language segmented switch */
+    .lang-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: background 0.25s var(--ease), color 0.25s var(--ease);
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: #0e0c14;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+      white-space: nowrap;
+    }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .btn-sm { height: 36px; padding: 0 14px; font-size: 0.84rem; border-radius: 9px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #8b6eff 0%, #6344e6 100%);
+      color: #fff;
+      box-shadow: 0 10px 28px -8px rgba(124, 92, 255, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.6s var(--ease);
+    }
+    .btn-primary:hover::before { transform: translateX(120%); }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px -8px rgba(124, 92, 255, 0.82);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.26);
+      transform: translateY(-2px);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #e0bd4c 0%, #be9623 100%);
+      color: #0e0c14;
+      box-shadow: 0 10px 28px -10px rgba(212, 175, 55, 0.6);
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px -10px rgba(212, 175, 55, 0.78);
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 70px 0 auto 0;
+      z-index: 99;
+      background: rgba(9, 8, 16, 0.96);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px 24px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .mobile-drawer a:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 76px;
+      text-align: center;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
+      animation: pulseDot 2.2s ease-out infinite;
+    }
+    @keyframes pulseDot {
+      0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70%  { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .status-pill strong { color: var(--gold); font-family: var(--font-mono); font-size: 0.8rem; }
+    .hero h1 {
+      margin: 0 auto 20px;
+      max-width: 880px;
+      font-size: clamp(2.35rem, 5.6vw, 4.35rem);
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+    .grad-text {
+      background: linear-gradient(115deg, #ffffff 10%, #cfc4ff 48%, #e2c15d 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      margin: 0 auto 32px;
+      max-width: 680px;
+      font-size: clamp(1rem, 1.8vw, 1.16rem);
+      color: var(--text-muted);
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-meta {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      margin-bottom: 48px;
+    }
+
+    /* Hero 3D preview */
+    .hero-stage-wrap {
+      perspective: 1400px;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .hero-stage {
+      position: relative;
+      border-radius: 18px;
+      padding: 6px;
+      background: linear-gradient(145deg, rgba(124, 92, 255, 0.42), rgba(255, 255, 255, 0.08) 42%, rgba(212, 175, 55, 0.35));
+      box-shadow:
+        0 40px 100px -24px rgba(0, 0, 0, 0.82),
+        0 0 80px -28px rgba(124, 92, 255, 0.45);
+      transform-style: preserve-3d;
+      will-change: transform;
+      cursor: zoom-in;
+      transition: box-shadow 0.35s var(--ease);
+    }
+    .hero-stage:hover {
+      box-shadow:
+        0 44px 110px -22px rgba(0, 0, 0, 0.88),
+        0 0 110px -22px rgba(124, 92, 255, 0.58);
+    }
+    .hero-stage img {
+      width: 100%;
+      border-radius: 13px;
+      display: block;
+    }
+    .stage-caption {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(9, 8, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .hero-stage:hover .stage-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Metrics strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .metric-card {
+      padding: 22px 18px;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .metric-val {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-family: var(--font-mono);
+      background: linear-gradient(135deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Spotlight cards */
+    .spot-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      overflow: hidden;
+      transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .spot-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(124, 92, 255, 0.14), transparent 55%);
+      transition: opacity 0.3s var(--ease);
+    }
+    .spot-card:hover {
+      border-color: rgba(124, 92, 255, 0.36);
+      transform: translateY(-3px);
+    }
+    .spot-card:hover::before { opacity: 1; }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      border: 1px solid rgba(124, 92, 255, 0.28);
+      color: #c5b8ff;
+      margin-bottom: 14px;
+    }
+    .card-icon.gold {
+      background: var(--gold-soft);
+      border-color: rgba(212, 175, 55, 0.28);
+      color: #f0d26e;
+    }
+    .card-icon.green {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.28);
+      color: #6ee7a0;
+    }
+    .spot-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.06rem;
+      letter-spacing: -0.01em;
+    }
+    .spot-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #dedbff;
+    }
+
+    /* Feature tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.25s var(--ease);
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.34), rgba(212, 175, 55, 0.16));
+      border-color: rgba(124, 92, 255, 0.55);
+      box-shadow: 0 0 24px -8px rgba(124, 92, 255, 0.65);
+    }
+    .tab-panel {
+      display: none;
+      animation: panelFade 0.38s var(--ease);
+    }
+    .tab-panel.active { display: block; }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .cards-grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .platform-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .platform-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    /* Shield section */
+    .shield-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .shield-shot {
+      border-radius: 16px;
+      padding: 5px;
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.35), rgba(124, 92, 255, 0.35));
+      cursor: zoom-in;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+      box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.8);
+    }
+    .shield-shot:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 36px 80px -22px rgba(34, 197, 94, 0.22);
+    }
+    .shield-shot img { border-radius: 12px; width: 100%; }
+
+    .dns-flow-card {
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 22px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .dns-flow-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .dns-badge {
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .dns-svg { width: 100%; height: auto; display: block; }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+    .flow-line-slow {
+      stroke-dasharray: 5 7;
+      animation: flowDash 2s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .dns-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .dns-legend div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 9px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-red { background: var(--red); }
+    .dot-green { background: var(--green); }
+
+    /* Gallery */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.22s var(--ease);
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-btn.active {
+      color: #0e0c14;
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .shot-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    }
+    .shot-card.hidden { display: none; }
+    .shot-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(212, 175, 55, 0.4);
+      box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.85);
+    }
+    .shot-thumb {
+      overflow: hidden;
+      background: #0d0c14;
+      aspect-ratio: 16 / 9;
+    }
+    .shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s var(--ease);
+    }
+    .shot-card:hover .shot-thumb img { transform: scale(1.035); }
+    .shot-info {
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .shot-info h3 { margin: 0 0 2px; font-size: 0.98rem; }
+    .shot-info p { margin: 0; font-size: 0.84rem; color: var(--text-muted); }
+    .shot-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Download card */
+    .dl-wrap {
+      border-radius: 22px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.55), rgba(255, 255, 255, 0.1) 48%, rgba(212, 175, 55, 0.5));
+      box-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.85);
+    }
+    .dl-card {
+      border-radius: 21px;
+      background: linear-gradient(180deg, rgba(19, 17, 32, 0.96), rgba(12, 11, 20, 0.98));
+      padding: 40px;
+    }
+    .dl-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dl-ver-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .ver-chip {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #0e0c14;
+      background: var(--gold);
+    }
+    .dl-size {
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+    .dl-top h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      letter-spacing: -0.02em;
+    }
+    .dl-top p { margin: 0; color: var(--text-muted); max-width: 540px; }
+    .dl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .verify-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 26px;
+    }
+    .code-box {
+      border-radius: 12px;
+      background: #0a0912;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s var(--ease);
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .copy-btn.copied { color: var(--green); border-color: rgba(34, 197, 94, 0.45); background: var(--green-soft); }
+    .code-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #e2e0f5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .notice-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(124, 92, 255, 0.08);
+      border: 1px solid rgba(124, 92, 255, 0.24);
+      border-left: 3px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .notice-box strong { color: var(--text); }
+    .req-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: var(--text-dim);
+    }
+    .req-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 48px;
+      color: var(--text-dim);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+    }
+    .footer-credit { max-width: 560px; }
+    .footer-credit a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+    .footer-credit a:hover { color: var(--gold); }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.16s; }
+    .d3 { transition-delay: 0.24s; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 5, 11, 0.92);
+      backdrop-filter: blur(14px);
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s var(--ease);
+    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lb-inner {
+      position: relative;
+      max-width: min(1120px, 100%);
+      width: 100%;
+      transform: scale(0.95);
+      transition: transform 0.3s var(--ease);
+    }
+    .lightbox.open .lb-inner { transform: scale(1); }
+    .lb-inner img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: #090810;
+    }
+    .lb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .lb-ctrl {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 13, 24, 0.88);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .lb-ctrl:hover { background: var(--accent); transform: scale(1.06); }
+    .lb-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      z-index: 2;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .lb-nav:hover { transform: translateY(-50%) scale(1.06); }
+    .lb-prev { left: -16px; }
+    .lb-next { right: -16px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 250;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(19, 17, 32, 0.96);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .shield-layout,
+      .verify-grid { grid-template-columns: 1fr; }
+      .cards-grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .lb-prev { left: 8px; }
+      .lb-next { right: 8px; }
+      .lb-close { top: 8px; right: 8px; }
+    }
+    @media (max-width: 680px) {
+      section { padding: 68px 0; }
+      .hero { padding: 44px 0 56px; }
+      .cards-grid,
+      .cards-grid-3,
+      .gallery-grid,
+      .dns-legend { grid-template-columns: 1fr; }
+      .dl-card { padding: 24px 20px; }
+      .nav-actions .btn-primary { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .orb, .brand-ring, .pulse-dot, .flow-line, .flow-line-slow { animation: none !important; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .hero-stage { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress"><span id="scrollBar"></span></div>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="nav" id="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Ouroboros Hub">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <g class="brand-ring">
+            <circle cx="20" cy="20" r="15.5" stroke="url(#og)" stroke-width="2.6" stroke-dasharray="76 22" stroke-linecap="round"/>
+            <circle cx="33.5" cy="12" r="2.6" fill="#d4af37"/>
+          </g>
+          <circle cx="20" cy="20" r="8.5" stroke="#7c5cff" stroke-width="1.8" opacity="0.85"/>
+          <defs>
+            <linearGradient id="og" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#7c5cff"/>
+              <stop offset="1" stop-color="#d4af37"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>OUROBOROS HUB</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="navFeatures">Recursos</a>
+        <a href="#shield" data-i18n="navShield">Shield</a>
+        <a href="#gallery" data-i18n="navGallery">Galeria</a>
+        <a href="#security" data-i18n="navSecurity">Privacidade</a>
+        <a href="#download" data-i18n="navDownload">Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" type="button" data-lang="pt">PT-BR</button>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+        <a class="btn btn-primary btn-sm js-dl-link" href="#download" data-i18n="navCta">Baixar</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#features" data-i18n="navFeatures">Recursos</a>
+    <a href="#shield" data-i18n="navShield">Shield</a>
+    <a href="#gallery" data-i18n="navGallery">Galeria</a>
+    <a href="#security" data-i18n="navSecurity">Privacidade</a>
+    <a href="#download" data-i18n="navDownload">Download</a>
+  </div>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="status-pill reveal">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <strong class="js-version">v2.7.9</strong>
+          <span aria-hidden="true">•</span>
+          <span data-i18n="heroBadge">Windows x64 • Rust + Tauri v2 • Zero Telemetria</span>
+        </div>
+
+        <h1 class="reveal d1">
+          <span class="grad-text" data-i18n="heroTitle">Controle total do PC e da biblioteca, sem peso em segundo plano.</span>
+        </h1>
+
+        <p class="hero-sub reveal d2" data-i18n="heroSub">
+          Central desktop ultraleve para Windows com biblioteca unificada de 10 launchers e emuladores, motor DNS local (Ouroboros Shield com Rebind Protection), analisador de disco e monitor de processos.
+        </p>
+
+        <div class="hero-cta reveal d2">
+          <a class="btn btn-primary js-dl-link" href="https://github.com/Eduardo0w/ouroboros-hub/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-i18n="ctaDownload">Baixar Última Versão</span>
+          </a>
+          <a class="btn btn-secondary" href="#shield">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6l-8-3Z"/></svg>
+            <span data-i18n="ctaShield">Conhecer o Shield</span>
+          </a>
+          <a class="btn btn-secondary js-repo-link" href="https://github.com/Eduardo0w/ouroboros-hub" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+
+        <p class="hero-meta reveal d2" data-i18n="heroMeta">
+          Windows 10 / 11 (64-bit) • Uso pessoal gratuito • Sem conta obrigatória
+        </p>
+
+        <div class="hero-stage-wrap reveal d3">
+          <div class="hero-stage" id="heroStage" data-shot-index="0" role="button" tabindex="0" aria-label="Expand Home screenshot">
+            <img src="assets/OuroborosHUB_Home.png" alt="Ouroboros Hub — Home" loading="eager" />
+            <span class="stage-caption" data-i18n="clickZoom">Clique para ampliar</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card reveal">
+            <div class="metric-val" data-count="10" data-suffix="">0</div>
+            <div class="metric-label" data-i18n="stat1">Plataformas detectadas</div>
+          </div>
+          <div class="metric-card reveal d1">
+            <div class="metric-val" data-count="240" data-prefix="~" data-suffix="k">0</div>
+            <div class="metric-label" data-i18n="stat2">Domínios no HaGeZi Multi PRO</div>
+          </div>
+          <div class="metric-card reveal d2">
+            <div class="metric-val" data-count="81" data-suffix="">0</div>
+            <div class="metric-label" data-i18n="stat3">Temas e 16 estilos visuais</div>
+          </div>
+          <div class="metric-card reveal d3">
+            <div class="metric-val" data-count="0" data-suffix="%">0%</div>
+            <div class="metric-label" data-i18n="stat4">GPU no modo Headless</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="featEyebrow">Módulos</span>
+          <h2 data-i18n="featTitle">Tudo sob demanda, nada desperdiçando RAM</h2>
+          <p data-i18n="featSub">Cada módulo só carrega quando você abre. Fechou ou trocou de aba, os recursos voltam para o Windows.</p>
+        </div>
+
+        <div class="tabs-bar reveal" role="tablist" aria-label="Feature Categories">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="lib" data-i18n="tabLib">Biblioteca e Perfil</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="sys" data-i18n="tabSys">Utilitários</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="cus" data-i18n="tabCus">Personalização</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="sec" data-i18n="tabSec">Privacidade</button>
+        </div>
+
+        <!-- Tab: Library -->
+        <div class="tab-panel active" id="panel-lib" role="tabpanel">
+          <div class="cards-grid">
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="7" rx="1.5"/><rect x="14" y="15" width="7" height="7" rx="1.5"/></svg>
+              </div>
+              <h3 data-i18n="lib1T">Detecção em 10 plataformas + emuladores</h3>
+              <p data-i18n="lib1D">Sincroniza jogos e tempo jogado automaticamente, incluindo Scan Profundo de Emuladores e cadastro manual de aplicativos.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon gold">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.5L21 9.4l-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.3-.9L12 3Z"/></svg>
+              </div>
+              <h3 data-i18n="lib2T">Modo Sem Pressão e Coleções</h3>
+              <p data-i18n="lib2D">Alterne entre grade e lista, fixe favoritos na Home, crie coleções e acompanhe seu ranking completo de horas jogadas.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+              </div>
+              <h3 data-i18n="lib3T">Perfil opcional e Cartão PNG</h3>
+              <p data-i18n="lib3D">Use tudo offline sem conta ou entre para liberar banner, avatar, vitrine arrastável de 8 jogos, amigos, exportação em PNG e Discord Rich Presence.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h8M12 8v8"/><rect x="3" y="5" width="18" height="14" rx="2.5"/></svg>
+              </div>
+              <h3 data-i18n="lib4T">Integrações e Grupos P2P / Radmin</h3>
+              <p data-i18n="lib4D">RetroAchievements e Ofertas Oficiais (IsThereAnyDeal) protegidos via Windows DPAPI, mais compartilhamento de tela em 5 presets: Auto, Eco, Standard, High e Ultra.</p>
+            </article>
+          </div>
+
+          <div class="platform-strip">
+            <span class="platform-chip">Steam</span>
+            <span class="platform-chip">Epic Games</span>
+            <span class="platform-chip">GOG Galaxy</span>
+            <span class="platform-chip">Riot Client</span>
+            <span class="platform-chip">EA App</span>
+            <span class="platform-chip">Ubisoft</span>
+            <span class="platform-chip">Battle.net</span>
+            <span class="platform-chip">Rockstar</span>
+            <span class="platform-chip">Xbox App</span>
+            <span class="platform-chip">HoYoPlay</span>
+          </div>
+        </div>
+
+        <!-- Tab: System -->
+        <div class="tab-panel" id="panel-sys" role="tabpanel">
+          <div class="cards-grid">
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+              </div>
+              <h3 data-i18n="sys1T">Home e Mini-HUD (Alt+O)</h3>
+              <p data-i18n="sys1D">Gráficos ao vivo de CPU, GPU (com temperatura), RAM e rede, relógio, jogos recentes e Mini-HUD flutuante acionado por atalho global.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon gold">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+              </div>
+              <h3 data-i18n="sys2T">Disk Space seguro</h3>
+              <p data-i18n="sys2D">Mapeamento de discos e pastas com gráfico interativo, atalhos (Desktop, Downloads, Documentos, AppData) e envio à Lixeira bloqueando diretórios críticos.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>
+              </div>
+              <h3 data-i18n="sys3T">Processos e Recursos</h3>
+              <p data-i18n="sys3D">Lista agrupada de processos com busca por nome ou PID, ocultação opcional de processos do sistema e encerramento rápido (End Task).</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg>
+              </div>
+              <h3 data-i18n="sys4T">Zero excesso em segundo plano</h3>
+              <p data-i18n="sys4D">Telemetria e janelas auxiliares só consomem CPU e GPU enquanto visíveis; ao minimizar para a bandeja no modo Headless, a WebView2 é encerrada.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Tab: Customization -->
+        <div class="tab-panel" id="panel-cus" role="tabpanel">
+          <div class="cards-grid cards-grid-3">
+            <article class="spot-card">
+              <div class="card-icon gold">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              </div>
+              <h3 data-i18n="cus1T">PT-BR e ENG em tempo real</h3>
+              <p data-i18n="cus1D">Troque o idioma instantaneamente na interface principal, Mini-HUD, PiP, bandeja do sistema e extensão do navegador sem reiniciar.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2 2 2 0 0 1 2-2h2a3 3 0 0 0 0-6A9 9 0 0 0 12 3Z"/></svg>
+              </div>
+              <h3 data-i18n="cus2T">81 temas e 16 estilos</h3>
+              <p data-i18n="cus2D">9 variantes da serpente Ouroboros e editor completo para cores, bordas e papel de parede em toda a Hub.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              </div>
+              <h3 data-i18n="cus3T">Sidebar modular reordenável</h3>
+              <p data-i18n="cus3D">Escolha quais abas exibir em Abas e Módulos Visíveis e arraste qualquer botão lateral para a ordem que preferir.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Tab: Privacy -->
+        <div class="tab-panel" id="panel-sec" role="tabpanel">
+          <div class="cards-grid">
+            <article class="spot-card">
+              <div class="card-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <h3 data-i18n="sec1T">Zero telemetria</h3>
+              <p data-i18n="sec1D">Sem coleta de histórico, sem envio de logs externos e sem registro dos domínios permitidos.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <h3 data-i18n="sec2T">Ponte local autenticada</h3>
+              <p data-i18n="sec2D">Comunicação restrita a 127.0.0.1 com token local, proteção anti-CSRF e validação estrita contra DNS Rebinding.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon gold">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V7l-8-4Z"/></svg>
+              </div>
+              <h3 data-i18n="sec3T">Serviço isolado e auditável</h3>
+              <p data-i18n="sec3D">OuroborosShieldHelper fica em Program Files com ACL restrita a SYSTEM e Administrators, removível em 1 clique.</p>
+            </article>
+            <article class="spot-card">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+              </div>
+              <h3 data-i18n="sec4T">DPAPI, isolamento e Minisign</h3>
+              <p data-i18n="sec4D">WebViews externas isoladas do IPC local, chaves criptografadas com Windows DPAPI e updates verificados via assinatura Minisign.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ouroboros Shield -->
+    <section id="shield">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="shieldEyebrow">Ouroboros Shield</span>
+          <h2 data-i18n="shieldTitle">DNS local em Rust + extensão MV3 em dupla camada</h2>
+          <p data-i18n="shieldSub">Bloqueia rastreadores, anúncios e tentativas de DNS Rebinding antes que a conexão saia do Windows.</p>
+        </div>
+
+        <div class="shield-layout">
+          <div class="shield-shot reveal" data-shot-index="1" role="button" tabindex="0" aria-label="Expand Shield screenshot">
+            <img src="assets/OuroborosHUB_Shield.png" alt="Ouroboros Hub — Shield" loading="lazy" />
+          </div>
+
+          <div class="dns-flow-card reveal d1">
+            <div class="dns-flow-title">
+              <span data-i18n="dnsFlowTitle">Fluxo de Inspeção DNS</span>
+              <span class="dns-badge">127.0.0.1:53</span>
+            </div>
+
+            <svg class="dns-svg" viewBox="0 0 460 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DNS filtering flow">
+              <!-- Connectors -->
+              <path d="M126 140H174" stroke="#7c5cff" stroke-width="2" class="flow-line"/>
+              <path d="M294 114L334 72" stroke="#f87171" stroke-width="2" class="flow-line-slow"/>
+              <path d="M294 166L334 208" stroke="#22c55e" stroke-width="2" class="flow-line"/>
+
+              <!-- Node 1: Windows -->
+              <rect x="14" y="102" width="112" height="76" rx="12" fill="#171426" stroke="rgba(255,255,255,0.16)"/>
+              <text x="70" y="135" fill="#f3f2f8" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Windows</text>
+              <text x="70" y="155" fill="#a19eb4" font-size="10.5" text-anchor="middle" font-family="monospace">IPv4 / IPv6</text>
+
+              <!-- Node 2: Shield Engine -->
+              <rect x="174" y="64" width="120" height="152" rx="14" fill="#1b1633" stroke="#7c5cff" stroke-width="1.6"/>
+              <text x="234" y="96" fill="#d4af37" font-size="11.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">SHIELD DNS</text>
+              <line x1="190" y1="108" x2="278" y2="108" stroke="rgba(255,255,255,0.1)"/>
+              <text x="234" y="132" fill="#e2e0f5" font-size="10.5" text-anchor="middle" font-family="monospace">HaGeZi PRO</text>
+              <text x="234" y="156" fill="#e2e0f5" font-size="10.5" text-anchor="middle" font-family="monospace">CNAME Check</text>
+              <text x="234" y="180" fill="#e2e0f5" font-size="10.5" text-anchor="middle" font-family="monospace">Rebind Guard</text>
+              <text x="234" y="201" fill="#7c5cff" font-size="9.5" text-anchor="middle" font-family="monospace">LRU + Ring Log</text>
+
+              <!-- Node 3: Blocked -->
+              <rect x="334" y="34" width="112" height="76" rx="12" fill="rgba(248,113,113,0.1)" stroke="rgba(248,113,113,0.55)"/>
+              <text x="390" y="66" fill="#fca5a5" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">NXDOMAIN</text>
+              <text x="390" y="86" fill="#fca5a5" font-size="10" opacity="0.85" text-anchor="middle" font-family="monospace">Blocked / Rebind</text>
+
+              <!-- Node 4: Upstream -->
+              <rect x="334" y="170" width="112" height="76" rx="12" fill="rgba(34,197,94,0.1)" stroke="rgba(34,197,94,0.55)"/>
+              <text x="390" y="202" fill="#86efac" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Upstream</text>
+              <text x="390" y="222" fill="#86efac" font-size="10" opacity="0.9" text-anchor="middle" font-family="monospace">1.1.1.1 / 9.9.9.9</text>
+            </svg>
+
+            <div class="dns-legend">
+              <div><span class="dot dot-red"></span><span data-i18n="dnsLegRed">Rastreadores e IPs privados bloqueados</span></div>
+              <div><span class="dot dot-green"></span><span data-i18n="dnsLegGreen">Domínios legítimos encaminhados</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards-grid cards-grid-3">
+          <article class="spot-card reveal">
+            <h3>CNAME Uncloaking</h3>
+            <p data-i18n="sh1D">Inspeciona respostas RFC 1035 para detectar rastreadores escondidos sob subdomínios próprios.</p>
+          </article>
+          <article class="spot-card reveal d1">
+            <h3 data-i18n="sh2T">DNS Rebind Protection</h3>
+            <p data-i18n="sh2D">Analisa registros A e AAAA do upstream e barra IPs privados/loopback com NXDOMAIN, mantendo rede local e whitelist intactas.</p>
+          </article>
+          <article class="spot-card reveal d2">
+            <h3 data-i18n="sh3T">Modo Sem UAC + Fail-Safe</h3>
+            <p data-i18n="sh3D">Serviço sob demanda (0 MB e 0% CPU desligado) e restauração automática do DNS original em falhas ou desligamento.</p>
+          </article>
+          <article class="spot-card reveal">
+            <h3 data-i18n="sh4T">Headless (0% GPU)</h3>
+            <p data-i18n="sh4D">Fechar a janela principal encerra a interface WebView2 enquanto o motor DNS segue operando na bandeja.</p>
+          </article>
+          <article class="spot-card reveal d1">
+            <h3 data-i18n="sh5T">Extensão Manifest V3</h3>
+            <p data-i18n="sh5D">Camada complementar no navegador (PT-BR e ENG) para bloqueio cosmético e regras de URL sincronizadas localmente.</p>
+          </article>
+          <article class="spot-card reveal d2">
+            <h3 data-i18n="sh6T">Ring Buffer na RAM</h3>
+            <p data-i18n="sh6D">Histórico recente de bloqueios com tamanho fixo em memória — sem crescimento infinito nem gravações contínuas no SSD.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="galEyebrow">Capturas</span>
+          <h2 data-i18n="galTitle">Explore todas as telas</h2>
+          <p data-i18n="galSub">Clique em qualquer imagem para abrir em tela cheia e navegar com as setas do teclado.</p>
+        </div>
+
+        <div class="filter-bar reveal">
+          <button class="filter-btn active" type="button" data-filter="all" data-i18n="fltAll">Todas (8)</button>
+          <button class="filter-btn" type="button" data-filter="library" data-i18n="fltLib">Biblioteca</button>
+          <button class="filter-btn" type="button" data-filter="system" data-i18n="fltSys">Sistema</button>
+          <button class="filter-btn" type="button" data-filter="custom" data-i18n="fltCus">Personalização</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <figure class="shot-card reveal" data-cat="system" data-shot-index="0">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Home.png" alt="Ouroboros Hub — Home" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3>Home</h3><p data-i18n="gHome">Monitoramento ao vivo, jogos recentes e Mini-HUD.</p></div>
+              <span class="shot-tag" data-i18n="tagSys">Sistema</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal d1" data-cat="system" data-shot-index="1">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Shield.png" alt="Ouroboros Hub — Shield" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3>Ouroboros Shield</h3><p data-i18n="gShield">DNS local, HaGeZi Multi PRO, modo Sem UAC e log ao vivo.</p></div>
+              <span class="shot-tag" data-i18n="tagSys">Sistema</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal" data-cat="library" data-shot-index="2">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Library.png" alt="Biblioteca Unificada" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3 data-i18n="gLibT">Biblioteca Unificada</h3><p data-i18n="gLib">10 launchers, emuladores e Modo Sem Pressão.</p></div>
+              <span class="shot-tag" data-i18n="tagLib">Biblioteca</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal d1" data-cat="system" data-shot-index="3">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_DiskSpace.png" alt="Disk Space" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3>Disk Space</h3><p data-i18n="gDisk">Gráfico interativo e limpeza segura com trava de sistema.</p></div>
+              <span class="shot-tag" data-i18n="tagSys">Sistema</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal" data-cat="library" data-shot-index="4">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Statistics.png" alt="Estatísticas" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3 data-i18n="gStatT">Estatísticas</h3><p data-i18n="gStat">Histórico de horas jogadas e ranking em tempo real.</p></div>
+              <span class="shot-tag" data-i18n="tagLib">Biblioteca</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal d1" data-cat="system" data-shot-index="5">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Proc%26Res.png" alt="Processos e Recursos" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3 data-i18n="gProcT">Processos e Recursos</h3><p data-i18n="gProc">Uso de CPU, GPU e RAM agrupado com End Task.</p></div>
+              <span class="shot-tag" data-i18n="tagSys">Sistema</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal" data-cat="custom" data-shot-index="6">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Settings%26Appearance.png" alt="Configurações e Aparência" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3 data-i18n="gSetT">Configurações e Aparência</h3><p data-i18n="gSet">81 temas, 16 estilos, PT-BR/ENG e módulos visíveis.</p></div>
+              <span class="shot-tag" data-i18n="tagCus">Visual</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card reveal d1" data-cat="custom" data-shot-index="7">
+            <div class="shot-thumb"><img src="assets/OuroborosHUB_Profile.png" alt="Perfil" loading="lazy" /></div>
+            <figcaption class="shot-info">
+              <div><h3 data-i18n="gProfT">Perfil Personalizável</h3><p data-i18n="gProf">Banner, avatar, vitrine de 8 jogos e Cartão PNG.</p></div>
+              <span class="shot-tag" data-i18n="tagCus">Visual</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security strip -->
+    <section id="security" style="padding-top: 24px;">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="privEyebrow">Segurança</span>
+          <h2 data-i18n="privTitle">Arquitetura fechada para abusos, aberta para auditoria</h2>
+          <p data-i18n="privSub">Controles aplicados diretamente na camada nativa em Rust e no ambiente do Windows.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="spot-card reveal">
+            <h3 data-i18n="p1T">ACL restrita no helper</h3>
+            <p><code class="inline">C:\Program Files\OuroborosShieldHelper</code> <span data-i18n="p1D">restrito a SYSTEM e Administrators, executando apenas backup e restauração de DNS.</span></p>
+          </article>
+          <article class="spot-card reveal d1">
+            <h3 data-i18n="p2T">Ponte local blindada</h3>
+            <p><span data-i18n="p2D">Somente</span> <code class="inline">127.0.0.1</code> <span data-i18n="p2D2">com token local, anti-CSRF e validação contra DNS Rebinding.</span></p>
+          </article>
+          <article class="spot-card reveal">
+            <h3 data-i18n="p3T">Chaves via Windows DPAPI</h3>
+            <p data-i18n="p3D">Credenciais de integrações ficam criptografadas localmente para o seu usuário do Windows, sem sair do PC.</p>
+          </article>
+          <article class="spot-card reveal d1">
+            <h3 data-i18n="p4T">Updates assinados (Minisign)</h3>
+            <p data-i18n="p4D">Atualizações automáticas exigem verificação criptográfica antes da instalação e WebViews externas ficam isoladas do IPC.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="download">
+      <div class="container">
+        <div class="dl-wrap reveal">
+          <div class="dl-card">
+            <div class="dl-top">
+              <div>
+                <div class="dl-ver-row">
+                  <span class="ver-chip js-version">v2.7.9</span>
+                  <span class="dl-size" id="dlSize">Windows x64 • ~6.1 MB</span>
+                </div>
+                <h2 data-i18n="dlTitle">Baixe a Ouroboros Hub para Windows</h2>
+                <p data-i18n="dlSub">Instalador oficial publicado no GitHub Releases. Depois de abrir, ative o Modo Sem UAC na aba Shield se quiser DNS silencioso com fail-safe.</p>
+              </div>
+              <div class="dl-actions">
+                <a class="btn btn-gold js-dl-direct" href="https://github.com/Eduardo0w/ouroboros-hub/releases/latest">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  <span data-i18n="dlBtn">Baixar Instalador (.exe)</span>
+                </a>
+                <a class="btn btn-secondary js-dl-link" href="https://github.com/Eduardo0w/ouroboros-hub/releases/latest" target="_blank" rel="noopener" data-i18n="dlNotes">Ver Releases</a>
+              </div>
+            </div>
+
+            <div class="verify-grid">
+              <div class="code-box">
+                <div class="code-head">
+                  <span data-i18n="cmdLabel">Verificar no PowerShell</span>
+                  <button class="copy-btn" type="button" data-copy-target="psCmd">
+                    <span data-i18n="copy">Copiar</span>
+                  </button>
+                </div>
+                <pre id="psCmd">Get-FileHash "Ouroboros-Hub_2.7.9_x64-setup.exe" -Algorithm SHA256</pre>
+              </div>
+
+              <div class="code-box">
+                <div class="code-head">
+                  <span>SHA-256 Oficial</span>
+                  <button class="copy-btn" type="button" data-copy-target="shaVal">
+                    <span data-i18n="copy">Copiar</span>
+                  </button>
+                </div>
+                <pre id="shaVal">9C4571392A2F9989CE484BD0167C4F8893D214547F3F4353409E73913EC0C35A</pre>
+              </div>
+            </div>
+
+            <div class="notice-box" data-i18n="smartscreen">
+              Windows SmartScreen: por ser um projeto independente sem certificado pago de assinatura de código, o Windows pode exibir "O Windows protegeu o computador" na primeira execução. Clique em Mais informações → Executar assim mesmo e, se desejar, compare o hash SHA-256 acima antes de instalar.
+            </div>
+
+            <div class="req-row">
+              <span class="req-chip">Windows 10 / 11 (64-bit)</span>
+              <span class="req-chip">Microsoft Edge WebView2 Runtime</span>
+              <span class="req-chip" data-i18n="reqFree">Uso pessoal gratuito</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-credit">
+        <p style="margin:0 0 8px;">
+          <strong style="color:var(--text);">Copyright © 2026 Eduardo0w (Ouroboros Hub).</strong>
+          <span data-i18n="footCopy">Todos os direitos reservados. Código-fonte proprietário; redistribuição ou modificação não autorizada não é permitida.</span>
+        </p>
+        <p style="margin:0;">
+          <span data-i18n="footCredit">Listas de bloqueio mantidas por</span>
+          <a href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener">HaGeZi's DNS Blocklists</a>
+          (Multi PRO • GNU GPL-3.0).
+          <span data-i18n="footIndie">Projeto independente, sem afiliação oficial.</span>
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a class="js-repo-link" href="https://github.com/Eduardo0w/ouroboros-hub" target="_blank" rel="noopener">README</a>
+        <a class="js-license-link" href="https://github.com/Eduardo0w/ouroboros-hub/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+        <a class="js-dl-link" href="https://github.com/Eduardo0w/ouroboros-hub/releases/latest" target="_blank" rel="noopener">Releases</a>
+        <a class="js-issues-link" href="https://github.com/Eduardo0w/ouroboros-hub/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lb-inner">
+      <button class="lb-ctrl lb-close" id="lbClose" type="button" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <button class="lb-ctrl lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <img id="lbImg" src="" alt="" />
+      <button class="lb-ctrl lb-nav lb-next" id="lbNext" type="button" aria-label="Next">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div class="lb-bar">
+        <span id="lbCaption"></span>
+        <span id="lbCounter" style="font-family:var(--font-mono);">1 / 8</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // Fallback caso aberto fora de *.github.io (troque se o nome do repo for diferente)
+      const DEFAULT_OWNER = "Eduardo0w";
+      const DEFAULT_REPO = "ouroboros-hub";
+      const FALLBACK_VERSION = "v2.7.9";
+      const FALLBACK_EXE = "Ouroboros-Hub_2.7.9_x64-setup.exe";
+      const FALLBACK_SHA = "9C4571392A2F9989CE484BD0167C4F8893D214547F3F4353409E73913EC0C35A";
+
+      const SHOTS = [
+        { src: "assets/OuroborosHUB_Home.png", pt: "Home — Monitoramento ao vivo, jogos recentes e Mini-HUD", en: "Home — Live monitoring, recent games & Mini-HUD" },
+        { src: "assets/OuroborosHUB_Shield.png", pt: "Ouroboros Shield — DNS local, HaGeZi Multi PRO e log em tempo real", en: "Ouroboros Shield — Local DNS, HaGeZi Multi PRO & live log" },
+        { src: "assets/OuroborosHUB_Library.png", pt: "Biblioteca Unificada — 10 launchers, emuladores e Modo Sem Pressão", en: "Unified Library — 10 launchers, emulators & No-Pressure Mode" },
+        { src: "assets/OuroborosHUB_DiskSpace.png", pt: "Disk Space — Gráfico interativo e limpeza segura", en: "Disk Space — Interactive chart & safe cleanup" },
+        { src: "assets/OuroborosHUB_Statistics.png", pt: "Estatísticas — Histórico de horas jogadas e ranking", en: "Statistics — Playtime history & usage ranking" },
+        { src: "assets/OuroborosHUB_Proc%26Res.png", pt: "Processos e Recursos — CPU, GPU e RAM com End Task", en: "Processes & Resources — CPU, GPU & RAM with End Task" },
+        { src: "assets/OuroborosHUB_Settings%26Appearance.png", pt: "Configurações e Aparência — 81 temas, 16 estilos e PT-BR/ENG", en: "Settings & Appearance — 81 themes, 16 styles & ENG/PT-BR" },
+        { src: "assets/OuroborosHUB_Profile.png", pt: "Perfil — Banner, avatar, vitrine de 8 jogos e Cartão PNG", en: "Profile — Banner, avatar, 8-game showcase & PNG Card" }
+      ];
+
+      const I18N = {
+        pt: {
+          title: "Ouroboros Hub — Hub Desktop Ultraleve para Windows e Shield DNS",
+          navFeatures: "Recursos",
+          navShield: "Shield",
+          navGallery: "Galeria",
+          navSecurity: "Privacidade",
+          navDownload: "Download",
+          navCta: "Baixar",
+          heroBadge: "Windows x64 • Rust + Tauri v2 • Zero Telemetria",
+          heroTitle: "Controle total do PC e da biblioteca, sem peso em segundo plano.",
+          heroSub: "Central desktop ultraleve para Windows com biblioteca unificada de 10 launchers e emuladores, motor DNS local (Ouroboros Shield com Rebind Protection), analisador de disco e monitor de processos.",
+          ctaDownload: "Baixar Última Versão",
+          ctaShield: "Conhecer o Shield",
+          heroMeta: "Windows 10 / 11 (64-bit) • Uso pessoal gratuito • Sem conta obrigatória",
+          clickZoom: "Clique para ampliar",
+          stat1: "Plataformas detectadas",
+          stat2: "Domínios no HaGeZi Multi PRO",
+          stat3: "Temas e 16 estilos visuais",
+          stat4: "GPU no modo Headless",
+          featEyebrow: "Módulos",
+          featTitle: "Tudo sob demanda, nada desperdiçando RAM",
+          featSub: "Cada módulo só carrega quando você abre. Fechou ou trocou de aba, os recursos voltam para o Windows.",
+          tabLib: "Biblioteca e Perfil",
+          tabSys: "Utilitários",
+          tabCus: "Personalização",
+          tabSec: "Privacidade",
+          lib1T: "Detecção em 10 plataformas + emuladores",
+          lib1D: "Sincroniza jogos e tempo jogado automaticamente, incluindo Scan Profundo de Emuladores e cadastro manual de aplicativos.",
+          lib2T: "Modo Sem Pressão e Coleções",
+          lib2D: "Alterne entre grade e lista, fixe favoritos na Home, crie coleções e acompanhe seu ranking completo de horas jogadas.",
+          lib3T: "Perfil opcional e Cartão PNG",
+          lib3D: "Use tudo offline sem conta ou entre para liberar banner, avatar, vitrine arrastável de 8 jogos, amigos, exportação em PNG e Discord Rich Presence.",
+          lib4T: "Integrações e Grupos P2P / Radmin",
+          lib4D: "RetroAchievements e Ofertas Oficiais (IsThereAnyDeal) protegidos via Windows DPAPI, mais compartilhamento de tela em 5 presets: Auto, Eco, Standard, High e Ultra.",
+          sys1T: "Home e Mini-HUD (Alt+O)",
+          sys1D: "Gráficos ao vivo de CPU, GPU (com temperatura), RAM e rede, relógio, jogos recentes e Mini-HUD flutuante acionado por atalho global.",
+          sys2T: "Disk Space seguro",
+          sys2D: "Mapeamento de discos e pastas com gráfico interativo, atalhos (Desktop, Downloads, Documentos, AppData) e envio à Lixeira bloqueando diretórios críticos.",
+          sys3T: "Processos e Recursos",
+          sys3D: "Lista agrupada de processos com busca por nome ou PID, ocultação opcional de processos do sistema e encerramento rápido (End Task).",
+          sys4T: "Zero excesso em segundo plano",
+          sys4D: "Telemetria e janelas auxiliares só consomem CPU e GPU enquanto visíveis; ao minimizar para a bandeja no modo Headless, a WebView2 é encerrada.",
+          cus1T: "PT-BR e ENG em tempo real",
+          cus1D: "Troque o idioma instantaneamente na interface principal, Mini-HUD, PiP, bandeja do sistema e extensão do navegador sem reiniciar.",
+          cus2T: "81 temas e 16 estilos",
+          cus2D: "9 variantes da serpente Ouroboros e editor completo para cores, bordas e papel de parede em toda a Hub.",
+          cus3T: "Sidebar modular reordenável",
+          cus3D: "Escolha quais abas exibir em Abas e Módulos Visíveis e arraste qualquer botão lateral para a ordem que preferir.",
+          sec1T: "Zero telemetria",
+          sec1D: "Sem coleta de histórico, sem envio de logs externos e sem registro dos domínios permitidos.",
+          sec2T: "Ponte local autenticada",
+          sec2D: "Comunicação restrita a 127.0.0.1 com token local, proteção anti-CSRF e validação estrita contra DNS Rebinding.",
+          sec3T: "Serviço isolado e auditável",
+          sec3D: "OuroborosShieldHelper fica em Program Files com ACL restrita a SYSTEM e Administrators, removível em 1 clique.",
+          sec4T: "DPAPI, isolamento e Minisign",
+          sec4D: "WebViews externas isoladas do IPC local, chaves criptografadas com Windows DPAPI e updates verificados via assinatura Minisign.",
+          shieldEyebrow: "Ouroboros Shield",
+          shieldTitle: "DNS local em Rust + extensão MV3 em dupla camada",
+          shieldSub: "Bloqueia rastreadores, anúncios e tentativas de DNS Rebinding antes que a conexão saia do Windows.",
+          dnsFlowTitle: "Fluxo de Inspeção DNS",
+          dnsLegRed: "Rastreadores e IPs privados bloqueados",
+          dnsLegGreen: "Domínios legítimos encaminhados",
+          sh1D: "Inspeciona respostas RFC 1035 para detectar rastreadores escondidos sob subdomínios próprios.",
+          sh2T: "DNS Rebind Protection",
+          sh2D: "Analisa registros A e AAAA do upstream e barra IPs privados/loopback com NXDOMAIN, mantendo rede local e whitelist intactas.",
+          sh3T: "Modo Sem UAC + Fail-Safe",
+          sh3D: "Serviço sob demanda (0 MB e 0% CPU desligado) e restauração automática do DNS original em falhas ou desligamento.",
+          sh4T: "Headless (0% GPU)",
+          sh4D: "Fechar a janela principal encerra a interface WebView2 enquanto o motor DNS segue operando na bandeja.",
+          sh5T: "Extensão Manifest V3",
+          sh5D: "Camada complementar no navegador (PT-BR e ENG) para bloqueio cosmético e regras de URL sincronizadas localmente.",
+          sh6T: "Ring Buffer na RAM",
+          sh6D: "Histórico recente de bloqueios com tamanho fixo em memória — sem crescimento infinito nem gravações contínuas no SSD.",
+          galEyebrow: "Capturas",
+          galTitle: "Explore todas as telas",
+          galSub: "Clique em qualquer imagem para abrir em tela cheia e navegar com as setas do teclado.",
+          fltAll: "Todas (8)",
+          fltLib: "Biblioteca",
+          fltSys: "Sistema",
+          fltCus: "Personalização",
+          gHome: "Monitoramento ao vivo, jogos recentes e Mini-HUD.",
+          gShield: "DNS local, HaGeZi Multi PRO, modo Sem UAC e log ao vivo.",
+          gLibT: "Biblioteca Unificada",
+          gLib: "10 launchers, emuladores e Modo Sem Pressão.",
+          gDisk: "Gráfico interativo e limpeza segura com trava de sistema.",
+          gStatT: "Estatísticas",
+          gStat: "Histórico de horas jogadas e ranking em tempo real.",
+          gProcT: "Processos e Recursos",
+          gProc: "Uso de CPU, GPU e RAM agrupado com End Task.",
+          gSetT: "Configurações e Aparência",
+          gSet: "81 temas, 16 estilos, PT-BR/ENG e módulos visíveis.",
+          gProfT: "Perfil Personalizável",
+          gProf: "Banner, avatar, vitrine de 8 jogos e Cartão PNG.",
+          tagSys: "Sistema",
+          tagLib: "Biblioteca",
+          tagCus: "Visual",
+          privEyebrow: "Segurança",
+          privTitle: "Arquitetura fechada para abusos, aberta para auditoria",
+          privSub: "Controles aplicados diretamente na camada nativa em Rust e no ambiente do Windows.",
+          p1T: "ACL restrita no helper",
+          p1D: "restrito a SYSTEM e Administrators, executando apenas backup e restauração de DNS.",
+          p2T: "Ponte local blindada",
+          p2D: "Somente",
+          p2D2: "com token local, anti-CSRF e validação contra DNS Rebinding.",
+          p3T: "Chaves via Windows DPAPI",
+          p3D: "Credenciais de integrações ficam criptografadas localmente para o seu usuário do Windows, sem sair do PC.",
+          p4T: "Updates assinados (Minisign)",
+          p4D: "Atualizações automáticas exigem verificação criptográfica antes da instalação e WebViews externas ficam isoladas do IPC.",
+          dlTitle: "Baixe a Ouroboros Hub para Windows",
+          dlSub: "Instalador oficial publicado no GitHub Releases. Depois de abrir, ative o Modo Sem UAC na aba Shield se quiser DNS silencioso com fail-safe.",
+          dlBtn: "Baixar Instalador (.exe)",
+          dlNotes: "Ver Releases",
+          cmdLabel: "Verificar no PowerShell",
+          copy: "Copiar",
+          copied: "Copiado",
+          toastCopy: "Copiado para a área de transferência",
+          smartscreen: "Windows SmartScreen: por ser um projeto independente sem certificado pago de assinatura de código, o Windows pode exibir \"O Windows protegeu o computador\" na primeira execução. Clique em Mais informações → Executar assim mesmo e, se desejar, compare o hash SHA-256 acima antes de instalar.",
+          reqFree: "Uso pessoal gratuito",
+          footCopy: "Todos os direitos reservados. Código-fonte proprietário; redistribuição ou modificação não autorizada não é permitida.",
+          footCredit: "Listas de bloqueio mantidas por",
+          footIndie: "Projeto independente, sem afiliação oficial."
+        },
+        en: {
+          title: "Ouroboros Hub — Ultra-Lightweight Windows Hub & Shield DNS",
+          navFeatures: "Features",
+          navShield: "Shield",
+          navGallery: "Gallery",
+          navSecurity: "Privacy",
+          navDownload: "Download",
+          navCta: "Download",
+          heroBadge: "Windows x64 • Rust + Tauri v2 • Zero Telemetry",
+          heroTitle: "Full control of your PC and library, with zero background bloat.",
+          heroSub: "Ultra-lightweight desktop hub for Windows featuring a unified 10-launcher & emulator library, local DNS engine (Ouroboros Shield with Rebind Protection), disk analyzer, and process monitor.",
+          ctaDownload: "Download Latest",
+          ctaShield: "Explore Shield",
+          heroMeta: "Windows 10 / 11 (64-bit) • Free for personal use • No account required",
+          clickZoom: "Click to expand",
+          stat1: "Supported platforms",
+          stat2: "HaGeZi Multi PRO domains",
+          stat3: "Themes & 16 UI styles",
+          stat4: "GPU in Headless Mode",
+          featEyebrow: "Modules",
+          featTitle: "Everything on demand, nothing wasting RAM",
+          featSub: "Each module loads only when opened. Close or switch tabs and resources return immediately to Windows.",
+          tabLib: "Library & Profile",
+          tabSys: "Utilities",
+          tabCus: "Customization",
+          tabSec: "Privacy",
+          lib1T: "Auto-detection across 10 platforms + emulators",
+          lib1D: "Syncs games and playtime automatically, including Deep Emulator Scan and manual app entries.",
+          lib2T: "No-Pressure Mode & Collections",
+          lib2D: "Switch between grid and list views, pin favorites to Home, build collections, and track your full playtime ranking.",
+          lib3T: "Optional profile & PNG Card",
+          lib3D: "Run completely offline with no account, or sign in for banner, avatar, draggable 8-game showcase, friends, PNG export, and Discord Rich Presence.",
+          lib4T: "Integrations & P2P / Radmin Groups",
+          lib4D: "RetroAchievements and Official Deals (IsThereAnyDeal) protected via Windows DPAPI, plus screen sharing in 5 presets: Auto, Eco, Standard, High, and Ultra.",
+          sys1T: "Home & Mini-HUD (Alt+O)",
+          sys1D: "Live CPU, GPU (with temperature), RAM, and network graphs, clock, recent games, and floating Mini-HUD with a global shortcut.",
+          sys2T: "Safe Disk Space",
+          sys2D: "Drive and folder mapping with interactive chart, quick shortcuts (Desktop, Downloads, Documents, AppData), and Recycle Bin removal locking critical system folders.",
+          sys3T: "Processes & Resources",
+          sys3D: "Grouped process list with name or PID filter, optional hiding of system processes, and quick End Task control.",
+          sys4T: "Zero background bloat",
+          sys4D: "Telemetry and auxiliary windows only use CPU and GPU while visible; closing to tray in Headless Mode shuts down WebView2.",
+          cus1T: "Live ENG & PT-BR switching",
+          cus1D: "Toggle language instantly across the main window, Mini-HUD, PiP, system tray, and browser extension without restarting.",
+          cus2T: "81 themes & 16 styles",
+          cus2D: "9 Ouroboros serpent variants and a full editor for colors, borders, and wallpaper across the entire Hub.",
+          cus3T: "Modular reorderable sidebar",
+          cus3D: "Pick exactly which tabs appear under Tabs & Visible Modules and drag sidebar buttons into any order.",
+          sec1T: "Zero telemetry",
+          sec1D: "No browsing history collection, no external log uploads, and no recording of allowed domains.",
+          sec2T: "Authenticated local bridge",
+          sec2D: "Traffic locked to 127.0.0.1 with local token auth, anti-CSRF protection, and strict DNS Rebinding validation.",
+          sec3T: "Isolated, auditable service",
+          sec3D: "OuroborosShieldHelper lives in Program Files with ACLs restricted to SYSTEM and Administrators, removable in 1 click.",
+          sec4T: "DPAPI, isolation & Minisign",
+          sec4D: "External WebViews isolated from local IPC, user keys encrypted with Windows DPAPI, and updates verified with Minisign.",
+          shieldEyebrow: "Ouroboros Shield",
+          shieldTitle: "Local Rust DNS + MV3 extension dual-layer protection",
+          shieldSub: "Blocks trackers, ads, and DNS Rebinding attempts before traffic leaves Windows.",
+          dnsFlowTitle: "DNS Inspection Pipeline",
+          dnsLegRed: "Trackers & private IPs blocked",
+          dnsLegGreen: "Legitimate domains forwarded",
+          sh1D: "Inspects RFC 1035 responses to detect trackers disguised under first-party subdomains.",
+          sh2T: "DNS Rebind Protection",
+          sh2D: "Inspects upstream A and AAAA answers and blocks private/loopback IPs with NXDOMAIN while keeping LAN and whitelist intact.",
+          sh3T: "No-UAC Mode + Fail-Safe",
+          sh3D: "On-demand service (0 MB RAM & 0% CPU when off) with automatic original DNS restore on crash or shutdown.",
+          sh4T: "Headless (0% GPU)",
+          sh4D: "Closing the main window terminates the WebView2 UI while the DNS engine stays active in the tray.",
+          sh5T: "Manifest V3 Extension",
+          sh5D: "Complementary browser layer (ENG and PT-BR) for cosmetic filtering and URL rules synced locally.",
+          sh6T: "In-memory Ring Buffer",
+          sh6D: "Fixed-size recent block log in RAM — no unbounded memory growth and no constant SSD writes.",
+          galEyebrow: "Screenshots",
+          galTitle: "Explore every screen",
+          galSub: "Click any screenshot to expand fullscreen and browse with your keyboard arrow keys.",
+          fltAll: "All (8)",
+          fltLib: "Library",
+          fltSys: "System",
+          fltCus: "Customization",
+          gHome: "Live monitoring, recent games & Mini-HUD.",
+          gShield: "Local DNS, HaGeZi Multi PRO, No-UAC mode & live log.",
+          gLibT: "Unified Library",
+          gLib: "10 launchers, emulators & No-Pressure Mode.",
+          gDisk: "Interactive chart & safe cleanup with system lock.",
+          gStatT: "Statistics",
+          gStat: "Playtime history & real-time usage ranking.",
+          gProcT: "Processes & Resources",
+          gProc: "Grouped CPU, GPU & RAM usage with End Task.",
+          gSetT: "Settings & Appearance",
+          gSet: "81 themes, 16 styles, ENG/PT-BR & visible modules.",
+          gProfT: "Customizable Profile",
+          gProf: "Banner, avatar, 8-game showcase & PNG Card.",
+          tagSys: "System",
+          tagLib: "Library",
+          tagCus: "Visual",
+          privEyebrow: "Security",
+          privTitle: "Hardened against abuse, transparent by design",
+          privSub: "Enforcement built straight into the native Rust core and Windows security model.",
+          p1T: "Restricted helper ACL",
+          p1D: "locked to SYSTEM and Administrators, performing only DNS backup and restore operations.",
+          p2T: "Hardened local bridge",
+          p2D: "Bound solely to",
+          p2D2: "with local token auth, anti-CSRF, and DNS Rebinding checks.",
+          p3T: "Windows DPAPI key vault",
+          p3D: "Integration credentials are encrypted locally for your Windows user and never leave your PC.",
+          p4T: "Signed updates (Minisign)",
+          p4D: "Automatic updates require cryptographic verification before install and external WebViews stay isolated from IPC.",
+          dlTitle: "Download Ouroboros Hub for Windows",
+          dlSub: "Official installer distributed via GitHub Releases. After launching, enable No-UAC Mode in the Shield tab for silent DNS with fail-safe.",
+          dlBtn: "Download Installer (.exe)",
+          dlNotes: "View Releases",
+          cmdLabel: "Verify in PowerShell",
+          copy: "Copy",
+          copied: "Copied",
+          toastCopy: "Copied to clipboard",
+          smartscreen: "Windows SmartScreen: as an independent project without a paid code-signing certificate, Windows may show \"Windows protected your PC\" on first launch. Click More info → Run anyway and compare the SHA-256 hash above before installing if desired.",
+          reqFree: "Free for personal use",
+          footCopy: "All rights reserved. Proprietary source code; unauthorized redistribution or modification is not permitted.",
+          footCredit: "Blocklists maintained by",
+          footIndie: "Independent project, not officially affiliated."
+        }
+      };
+
+      // Detect owner/repo automatically on GitHub Pages
+      function detectRepo() {
+        const host = window.location.hostname;
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        if (host.toLowerCase().endsWith(".github.io")) {
+          const owner = host.slice(0, -10);
+          const repo = (parts.length > 0 && !/\.html?$/i.test(parts[0])) ? parts[0] : `${owner}.github.io`;
+          return { owner, repo };
+        }
+        return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO };
+      }
+
+      const { owner, repo } = detectRepo();
+      const repoUrl = `https://github.com/${owner}/${repo}`;
+      const releasesUrl = `${repoUrl}/releases/latest`; document.querySelectorAll(".js-repo-link").forEach(el => { el.href = repoUrl; }); document.querySelectorAll(".js-license-link").forEach(el => { el.href = `${repoUrl}/blob/main/LICENSE`; });
+      document.querySelectorAll(".js-issues-link").forEach(el => { el.href = `${repoUrl}/issues`; }); document.querySelectorAll(".js-dl-link, .js-dl-direct").forEach(el => { el.href = releasesUrl; });  // Language handling let currentLang = "pt"; try { const saved = localStorage.getItem("oh-lang"); if (saved === "pt" \vert{}\vert{} saved === "en") { currentLang = saved; } else if (navigator.language && !navigator.language.toLowerCase().startsWith("pt")) { currentLang = "en"; } } catch (_) {}  function applyLang(lang) { currentLang = lang; document.documentElement.lang = lang === "pt" ? "pt-BR" : "en"; const dict = I18N[lang]; document.title = dict.title; document.querySelectorAll("[data-i18n]").forEach(el => { const key = el.getAttribute("data-i18n"); if (dict[key] !== undefined) el.textContent = dict[key]; }); document.querySelectorAll(".lang-btn").forEach(btn => { btn.classList.toggle("active", btn.getAttribute("data-lang") === lang); }); try { localStorage.setItem("oh-lang", lang); } catch (_) {} }  document.querySelectorAll(".lang-btn").forEach(btn => { btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang"))); }); applyLang(currentLang);  // Mobile drawer const mobileToggle = document.getElementById("mobileToggle"); const mobileDrawer = document.getElementById("mobileDrawer"); mobileToggle.addEventListener("click", () => { const open = mobileDrawer.classList.toggle("open"); mobileToggle.setAttribute("aria-expanded", String(open)); }); mobileDrawer.querySelectorAll("a").forEach(a => { a.addEventListener("click", () => { mobileDrawer.classList.remove("open"); mobileToggle.setAttribute("aria-expanded", "false"); }); });  // Scroll progress & sticky header const navbar = document.getElementById("navbar"); const scrollBar = document.getElementById("scrollBar"); let ticking = false; function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { const y = window.scrollY; const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); scrollBar.style.width = `${Math.min(100, (y / docH) * 100)}%`;
+          navbar.classList.toggle("scrolled", y > 24);
+          ticking = false;
+        });
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // Reveal on scroll + counters
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const revealEls = document.querySelectorAll(".reveal");
+      if (reducedMotion || !("IntersectionObserver" in window)) {
+        revealEls.forEach(el => el.classList.add("visible"));
+      } else {
+        const obs = new IntersectionObserver((entries, io) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => obs.observe(el));
+      }
+
+      const counterEls = document.querySelectorAll("[data-count]");
+      function animateCounter(el) {
+        const target = Number(el.getAttribute("data-count"));
+        const prefix = el.getAttribute("data-prefix") || "";
+        const suffix = el.getAttribute("data-suffix") || "";
+        if (reducedMotion || target === 0) {
+          el.textContent = `${prefix}${target}${suffix}`; return; } const dur = 1100; const start = performance.now(); function frame(now) { const t = Math.min(1, (now - start) / dur); const eased = 1 - Math.pow(1 - t, 3); const val = Math.round(eased * target); el.textContent = `${prefix}${val}${suffix}`;
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      if ("IntersectionObserver" in window) {
+        const cObs = new IntersectionObserver((entries, io) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              animateCounter(e.target);
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.4 });
+        counterEls.forEach(el => cObs.observe(el));
+      } else {
+        counterEls.forEach(animateCounter);
+      }
+
+      // Spotlight hover
+      document.querySelectorAll(".spot-card").forEach(card => {
+        card.addEventListener("pointermove", e => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`); card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+      });
+
+      // Gentle 3D tilt on hero preview (desktop only)
+      const heroStage = document.getElementById("heroStage");
+      if (!reducedMotion && heroStage && window.matchMedia("(pointer: fine)").matches) {
+        heroStage.addEventListener("pointermove", e => {
+          const r = heroStage.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          heroStage.style.transform = `rotateX(${(-py * 4.5).toFixed(2)}deg) rotateY(${(px * 5.5).toFixed(2)}deg)`;
+        });
+        heroStage.addEventListener("pointerleave", () => {
+          heroStage.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)";
+          heroStage.style.transform = "rotateX(0deg) rotateY(0deg)";
+          setTimeout(() => { heroStage.style.transition = ""; }, 460);
+        });
+      }
+
+      // Feature tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => {
+            p.classList.toggle("active", p.id === `panel-${id}`); }); }); });  // Gallery filters document.querySelectorAll(".filter-btn").forEach(btn => { btn.addEventListener("click", () => { const f = btn.getAttribute("data-filter"); document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn)); document.querySelectorAll("#galleryGrid .shot-card").forEach(card => { const show = f === "all" \vert{}\vert{} card.getAttribute("data-cat") === f; card.classList.toggle("hidden", !show); }); }); });  // Lightbox const lb = document.getElementById("lightbox"); const lbImg = document.getElementById("lbImg"); const lbCaption = document.getElementById("lbCaption"); const lbCounter = document.getElementById("lbCounter"); let lbIdx = 0;  function renderLb() { const s = SHOTS[lbIdx]; lbImg.src = s.src; lbImg.alt = s[currentLang]; lbCaption.textContent = s[currentLang]; lbCounter.textContent = `${lbIdx + 1} / ${SHOTS.length}`; } function openLb(index) { lbIdx = (index + SHOTS.length) \% SHOTS.length; renderLb(); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; } function closeLb() { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; } function stepLb(dir) { lbIdx = (lbIdx + dir + SHOTS.length) \% SHOTS.length; renderLb(); }  document.querySelectorAll("[data-shot-index]").forEach(el => { el.addEventListener("click", () => openLb(Number(el.getAttribute("data-shot-index")))); el.addEventListener("keydown", e => { if (e.key === "Enter" \vert{}\vert{} e.key === " ") { e.preventDefault(); openLb(Number(el.getAttribute("data-shot-index"))); } }); }); document.getElementById("lbClose").addEventListener("click", closeLb); document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); stepLb(-1); }); document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); stepLb(1); }); lb.addEventListener("click", e => { if (e.target === lb) closeLb(); }); document.addEventListener("keydown", e => { if (!lb.classList.contains("open")) return; if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") stepLb(-1); if (e.key === "ArrowRight") stepLb(1); });  // Swipe support in lightbox let touchX = null; lb.addEventListener("touchstart", e => { touchX = e.changedTouches[0].clientX; }, { passive: true }); lb.addEventListener("touchend", e => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 48) stepLb(dx < 0 ? 1 : -1); }, { passive: true });  // Copy & Toast const toast = document.getElementById("toast"); let toastTimer; function showToast(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2000); }  document.querySelectorAll(".copy-btn").forEach(btn => { btn.addEventListener("click", async () => { const target = document.getElementById(btn.getAttribute("data-copy-target")); if (!target) return; const text = target.textContent.trim(); try { await navigator.clipboard.writeText(text); } catch (_) { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } const span = btn.querySelector("span"); btn.classList.add("copied"); span.textContent = I18N[currentLang].copied; showToast(I18N[currentLang].toastCopy); setTimeout(() => { btn.classList.remove("copied"); span.textContent = I18N[currentLang].copy; }, 1800); }); });  // Optional dynamic sync with GitHub Releases API (silent fallback to v2.7.9) if (window.location.protocol.startsWith("http")) { fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } }) .then(r => (r.ok ? r.json() : null)) .then(rel => { if (!rel \vert{}\vert{} !rel.tag_name) return; const ver = rel.tag_name; document.querySelectorAll(".js-version").forEach(el => { el.textContent = ver; }); const exeAsset = Array.isArray(rel.assets) ? rel.assets.find(a => /setup\.exe$/i.test(a.name)) : null; if (exeAsset) { document.querySelectorAll(".js-dl-direct").forEach(el => { el.href = exeAsset.browser_download_url; }); document.getElementById("psCmd").textContent = `Get-FileHash "${exeAsset.name}" -Algorithm SHA256`;
+              const mb = (exeAsset.size / (1024 * 1024)).toFixed(1);
+              document.getElementById("dlSize").textContent = `Windows x64 • ${mb} MB`; } if (typeof rel.body === "string") { const match = rel.body.match(/\b([A-Fa-f0-9]{64})\b/); if (match) { document.getElementById("shaVal").textContent = match[1].toUpperCase(); } } }) .catch(() => { document.getElementById("psCmd").textContent = `Get-FileHash "${FALLBACK_EXE}" -Algorithm SHA256`;
+            document.getElementById("shaVal").textContent = FALLBACK_SHA;
+            document.querySelectorAll(".js-version").forEach(el => { el.textContent = FALLBACK_VERSION; });
+          });
+      }
+    })();
+  </script>
+</body>
+</html>
