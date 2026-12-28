@@ -654,6 +654,99 @@
     }
     .uac-callout strong { color: var(--text); }
 
+    /* Prominent Filter Lists & Third-Party Credits Panel */
+    .credits-panel {
+      margin-top: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .credits-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .credits-head h3 {
+      margin: 3px 0 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .credits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .credit-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s var(--ease);
+    }
+    .credit-card:hover { border-color: var(--border-strong); }
+    .credit-scope {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a68fff;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .credit-title {
+      display: inline-block;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border-strong);
+      margin-bottom: 6px;
+      transition: color 0.16s, text-decoration-color 0.16s;
+    }
+    .credit-title:hover { color: #c7b8ff; text-decoration-color: var(--accent); }
+    .credit-desc {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .credit-licenses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+    }
+    .lic-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 2px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      transition: border-color 0.16s, color 0.16s;
+    }
+    .lic-pill:hover { border-color: var(--accent); color: #fff; }
+    .credits-note {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
     /* Download + Privacy unified panel */
     .dl-panel {
       background: var(--bg-panel);
@@ -827,7 +920,7 @@
       align-items: flex-start;
       gap: 20px;
     }
-    .footer-credit { max-width: 600px; }
+    .footer-credit { max-width: 680px; }
     .footer-credit a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
     .footer-credit a:hover { color: #c7b8ff; }
     .footer-links {
@@ -927,11 +1020,11 @@
         border-left-color: rgba(124, 92, 255, 0.35);
         border-bottom-color: var(--accent);
       }
-      .pane-bullets, .privacy-strip, .verify-row, .tech-grid { grid-template-columns: 1fr; }
+      .pane-bullets, .privacy-strip, .verify-row, .tech-grid, .credits-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 760px) {
       .hud-nav, .status-chip { display: none; }
-      .hero-box, .dl-header, .dl-body { padding: 20px; }
+      .hero-box, .dl-header, .dl-body, .credits-panel { padding: 20px; }
       .shield-grid, .kpi-stack { grid-template-columns: 1fr; }
       .hub-telemetry { display: none; }
     }
@@ -954,6 +1047,7 @@
       <nav class="hud-nav" aria-label="Navigation">
         <a href="#tour" data-i18n="navTour">Tour do App</a>
         <a href="#shield" data-i18n="navShield">Shield</a>
+        <a href="#credits" data-i18n="navCredits">Créditos</a>
         <a href="#download" data-i18n="navDownload">Download</a>
       </nav>
 
@@ -990,7 +1084,7 @@
                   <span data-i18n="ctaDownload">Baixar para Windows</span>
                 </a>
                 <a class="btn" href="#tour" data-i18n="ctaTour">Ver o App por Dentro</a>
-                <a class="btn js-repo-link" href="https://github.com/Eduardo0w/Ouroboros-Hub" target="_blank" rel="noopener">GitHub</a>
+                <a class="btn js-repo-link" href="https://github.com/Eduardo0w/Ouroboros-Hub" target="_blank" rel="noopener noreferrer">GitHub</a>
               </div>
               <p class="hero-note" data-i18n="heroNote">Instalador oficial (~6 MB) • PT-BR e Inglês • Funciona 100% offline</p>
             </div>
@@ -1150,6 +1244,57 @@
           </div>
           <span class="pill-ok" data-i18n="uacBadge">UAC do Windows intacto</span>
         </div>
+
+        <!-- Visible Filter Lists & Third-Party Credits -->
+        <div class="credits-panel" id="credits" aria-label="Filter Lists & Third-Party Credits">
+          <div class="credits-head">
+            <div>
+              <span class="sec-kicker" style="margin-bottom:0;" data-i18n="crKicker">TRANSPARÊNCIA E LICENÇAS DE TERCEIROS</span>
+              <h3 data-i18n="crTitle">Listas de filtros mantidas pela comunidade</h3>
+            </div>
+            <span class="tag tag-purple" data-i18n="crBadge">GPL-3.0 • CC BY-SA 3.0</span>
+          </div>
+
+          <div class="credits-grid">
+            <article class="credit-card">
+              <div>
+                <span class="credit-scope" data-i18n="cr1Scope">DNS SHIELD (WINDOWS)</span>
+                <a class="credit-title" href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener noreferrer">HaGeZi's DNS Blocklists</a>
+                <p class="credit-desc" data-i18n="cr1Desc">Base Multi PRO usada no bloqueio local de DNS (IPv4/IPv6) contra anúncios, rastreadores e telemetria no sistema inteiro.</p>
+              </div>
+              <div class="credit-licenses">
+                <a class="lic-pill" href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL-3.0</a>
+              </div>
+            </article>
+
+            <article class="credit-card">
+              <div>
+                <span class="credit-scope" data-i18n="cr2Scope">EXTENSÃO MV3 (NAVEGADOR)</span>
+                <a class="credit-title" href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy &amp; EasyList Portuguese</a>
+                <p class="credit-desc" data-i18n="cr2Desc">Regras de rede (DNR) e filtros cosméticos compilados para bloqueio independente de anúncios globais, rastreadores e sites em português.</p>
+              </div>
+              <div class="credit-licenses">
+                <a class="lic-pill" href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL-3.0</a>
+                <a class="lic-pill" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>
+              </div>
+            </article>
+
+            <article class="credit-card">
+              <div>
+                <span class="credit-scope" data-i18n="cr3Scope">EXTENSÃO MV3 (AD-RECOVERY)</span>
+                <a class="credit-title" href="https://github.com/uBlockOrigin/uAssets" target="_blank" rel="noopener noreferrer">uBlock Origin Filter Lists (uAssets)</a>
+                <p class="credit-desc" data-i18n="cr3Desc">Regras de rede selecionadas compatíveis com Manifest V3 usadas na camada complementar contra domínios de ad-recovery.</p>
+              </div>
+              <div class="credit-licenses">
+                <a class="lic-pill" href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL-3.0</a>
+              </div>
+            </article>
+          </div>
+
+          <p class="credits-note" data-i18n="crNote">
+            Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em THIRD_PARTY_LICENSES.txt). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -1172,7 +1317,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                 <span data-i18n="dlBtn">Baixar Instalador (.exe)</span>
               </a>
-              <a class="btn js-dl-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/releases/latest" target="_blank" rel="noopener" data-i18n="dlNotes">Ver Releases</a>
+              <a class="btn js-dl-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="dlNotes">Ver Releases</a>
             </div>
           </div>
 
@@ -1261,17 +1406,23 @@
           <span data-i18n="footCopy">Todos os direitos reservados. Software proprietário de uso pessoal gratuito; redistribuição ou modificação não autorizada não é permitida.</span>
         </p>
         <p style="margin:0;">
-          <span data-i18n="footCredit">Listas de bloqueio mantidas por</span>
-          <a href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener">HaGeZi's DNS Blocklists</a>
-          (Multi PRO • GNU GPL-3.0).
+          <span data-i18n="footCredit">Listas de filtros mantidas por</span>
+          <a href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener noreferrer">HaGeZi's DNS Blocklists</a>
+          (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a>),
+          <a href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy &amp; EasyList Portuguese</a>
+          (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a> /
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>)
+          <span data-i18n="footAnd">e</span>
+          <a href="https://github.com/uBlockOrigin/uAssets" target="_blank" rel="noopener noreferrer">uBlock Origin uAssets</a>
+          (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a>).
           <span data-i18n="footIndie">Projeto independente, sem afiliação oficial.</span>
         </p>
       </div>
       <div class="footer-links">
-        <a class="js-repo-link" href="https://github.com/Eduardo0w/Ouroboros-Hub" target="_blank" rel="noopener">README</a>
-        <a class="js-license-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
-        <a class="js-dl-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/releases/latest" target="_blank" rel="noopener">Releases</a>
-        <a class="js-issues-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/issues" target="_blank" rel="noopener">Issues</a>
+        <a class="js-repo-link" href="https://github.com/Eduardo0w/Ouroboros-Hub" target="_blank" rel="noopener noreferrer">README</a>
+        <a class="js-license-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>
+        <a class="js-dl-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a class="js-issues-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/issues" target="_blank" rel="noopener noreferrer">Issues</a>
       </div>
     </div>
   </footer>
@@ -1473,7 +1624,7 @@
       var I18N = {
         pt: {
           docTitle: "Ouroboros Hub",
-          navTour: "Tour do App", navShield: "Shield", navDownload: "Download", navCta: "Baixar",
+          navTour: "Tour do App", navShield: "Shield", navCredits: "Créditos", navDownload: "Download", navCta: "Baixar",
           tagFree: "GRATUITO", tagZero: "ZERO TELEMETRIA",
           heroTitle: "Todos os seus jogos, utilitários e bloqueio de anúncios em um só painel leve.",
           heroSub: "A Ouroboros Hub junta Steam, Epic, emuladores, monitor de PC, limpeza de disco e bloqueador de anúncios para o Windows inteiro — sem pesar nos seus jogos e sem precisar criar conta.",
@@ -1499,6 +1650,16 @@
           sh4D: "Se o PC desligar, acabar a luz ou você encerrar o app, o Windows volta automaticamente para a configuração original da sua internet.",
           uacExplain: "O Modo Sem UAC da Ouroboros Hub NÃO desativa o UAC do Windows e não afeta nenhum outro aplicativo — ele autoriza apenas o serviço dedicado a ligar e restaurar o DNS do Shield.",
           uacBadge: "UAC do Windows intacto",
+          crKicker: "TRANSPARÊNCIA E LICENÇAS DE TERCEIROS",
+          crTitle: "Listas de filtros mantidas pela comunidade",
+          crBadge: "GPL-3.0 • CC BY-SA 3.0",
+          cr1Scope: "DNS SHIELD (WINDOWS)",
+          cr1Desc: "Base Multi PRO usada no bloqueio local de DNS (IPv4/IPv6) contra anúncios, rastreadores e telemetria no sistema inteiro.",
+          cr2Scope: "EXTENSÃO MV3 (NAVEGADOR)",
+          cr2Desc: "Regras de rede (DNR) e filtros cosméticos compilados para bloqueio independente de anúncios globais, rastreadores e sites em português.",
+          cr3Scope: "EXTENSÃO MV3 (AD-RECOVERY)",
+          cr3Desc: "Regras de rede selecionadas compatíveis com Manifest V3 usadas na camada complementar contra domínios de ad-recovery.",
+          crNote: "Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em THIRD_PARTY_LICENSES.txt). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Baixe a Ouroboros Hub gratuitamente",
           dlSub: "Instalador oficial direto do GitHub Releases. Sem propagandas, sem instaladores extras embutidos e sem conta obrigatória.",
           dlBtn: "Baixar Instalador (.exe)", dlNotes: "Ver Releases",
@@ -1516,11 +1677,11 @@
           t5: "Extensão Manifest V3 conectada só em 127.0.0.1 com token local e anti-CSRF; chaves de API salvas via Windows DPAPI; WebViews externas sem IPC; updates assinados com Minisign.",
           t6: "Histórico de bloqueios em buffer circular de tamanho fixo na memória e cache LRU — evita crescimento infinito de RAM e gravações contínuas em disco.",
           footCopy: "Todos os direitos reservados. Software proprietário de uso pessoal gratuito; redistribuição ou modificação não autorizada não é permitida.",
-          footCredit: "Listas de bloqueio mantidas por", footIndie: "Projeto independente, sem afiliação oficial."
+          footCredit: "Listas de filtros mantidas por", footAnd: "e", footIndie: "Projeto independente, sem afiliação oficial."
         },
         en: {
           docTitle: "Ouroboros Hub",
-          navTour: "App Tour", navShield: "Shield", navDownload: "Download", navCta: "Download",
+          navTour: "App Tour", navShield: "Shield", navCredits: "Credits", navDownload: "Download", navCta: "Download",
           tagFree: "FREE", tagZero: "ZERO TELEMETRY",
           heroTitle: "All your games, PC utilities, and ad blocking in one lightweight hub.",
           heroSub: "Ouroboros Hub brings together Steam, Epic, emulators, live PC monitoring, disk cleanup, and system-wide ad blocking for Windows — with zero gaming impact and no account required.",
@@ -1546,6 +1707,16 @@
           sh4D: "If your PC shuts down, loses power, or the app closes, Windows automatically restores your original network settings.",
           uacExplain: "Ouroboros Hub No-UAC Mode does NOT disable Windows UAC and never affects other apps — it only authorizes a dedicated helper to switch and restore Shield DNS.",
           uacBadge: "Windows UAC stays enabled",
+          crKicker: "TRANSPARENCY & THIRD-PARTY LICENSES",
+          crTitle: "Community-maintained filter lists",
+          crBadge: "GPL-3.0 • CC BY-SA 3.0",
+          cr1Scope: "DNS SHIELD (WINDOWS)",
+          cr1Desc: "Multi PRO list powering local IPv4/IPv6 DNS filtering against ads, trackers, and telemetry across Windows.",
+          cr2Scope: "MV3 EXTENSION (BROWSER)",
+          cr2Desc: "Compiled DNR network rules and cosmetic filters for standalone blocking of global ads, trackers, and Portuguese-language sites.",
+          cr3Scope: "MV3 EXTENSION (AD-RECOVERY)",
+          cr3Desc: "Selected Manifest V3-compatible network rules used in the complementary layer targeting ad-recovery domains.",
+          crNote: "Compiled rulesets and extension build scripts are distributed under their respective licenses above (included in THIRD_PARTY_LICENSES.txt). Ouroboros Hub is an independent project with no official affiliation with list maintainers.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Download Ouroboros Hub for free",
           dlSub: "Official installer straight from GitHub Releases. No ads, no bundled installers, and no account required.",
           dlBtn: "Download Installer (.exe)", dlNotes: "View Releases",
@@ -1563,7 +1734,7 @@
           t5: "Manifest V3 extension bound solely to 127.0.0.1 with local token auth and anti-CSRF; API keys encrypted via Windows DPAPI; external WebViews isolated from IPC; Minisign-signed updates.",
           t6: "Fixed-size in-memory ring buffer log and LRU cache prevent unbounded RAM growth and eliminate continuous SSD writes.",
           footCopy: "All rights reserved. Proprietary software free for personal use; unauthorized redistribution or modification is not permitted.",
-          footCredit: "Blocklists maintained by", footIndie: "Independent project, not officially affiliated."
+          footCredit: "Filter lists maintained by", footAnd: "and", footIndie: "Independent project, not officially affiliated."
         }
       };
 
