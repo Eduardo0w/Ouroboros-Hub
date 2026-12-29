@@ -680,7 +680,7 @@
     }
     .credits-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
     .credit-card {
@@ -1270,8 +1270,8 @@
             <article class="credit-card">
               <div>
                 <span class="credit-scope" data-i18n="cr2Scope">EXTENSÃO MV3 (NAVEGADOR)</span>
-                <a class="credit-title" href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy &amp; EasyList Portuguese</a>
-                <p class="credit-desc" data-i18n="cr2Desc">Regras de rede (DNR) e filtros cosméticos compilados para bloqueio independente de anúncios globais, rastreadores e sites em português.</p>
+                <a class="credit-title" href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy, EasyList PT &amp; Fanboy's Social</a>
+                <p class="credit-desc" data-i18n="cr2Desc">Regras de rede (DNR) e filtros cosméticos compilados para bloqueio independente de anúncios globais, rastreadores, widgets sociais e sites em português.</p>
               </div>
               <div class="credit-licenses">
                 <a class="lic-pill" href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL-3.0</a>
@@ -1281,12 +1281,23 @@
 
             <article class="credit-card">
               <div>
-                <span class="credit-scope" data-i18n="cr3Scope">EXTENSÃO MV3 (AD-RECOVERY)</span>
+                <span class="credit-scope" data-i18n="cr3Scope">EXTENSÃO MV3 (PRIVACY &amp; AD-RECOVERY)</span>
                 <a class="credit-title" href="https://github.com/uBlockOrigin/uAssets" target="_blank" rel="noopener noreferrer">uBlock Origin Filter Lists (uAssets)</a>
-                <p class="credit-desc" data-i18n="cr3Desc">Regras de rede selecionadas compatíveis com Manifest V3 usadas na camada complementar contra domínios de ad-recovery.</p>
+                <p class="credit-desc" data-i18n="cr3Desc">Regras de rede selecionadas (privacy.txt, filters.txt e quick-fixes.txt) compatíveis com Manifest V3 usadas nas camadas de privacidade e ad-recovery.</p>
               </div>
               <div class="credit-licenses">
                 <a class="lic-pill" href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL-3.0</a>
+              </div>
+            </article>
+
+            <article class="credit-card">
+              <div>
+                <span class="credit-scope" data-i18n="cr4Scope">EXTENSÃO MV3 (ADS CORE)</span>
+                <a class="credit-title" href="https://pgl.yoyo.org/adservers/" target="_blank" rel="noopener noreferrer">Peter Lowe's Ad and Tracking Server List</a>
+                <p class="credit-desc" data-i18n="cr4Desc">Lista comunitária de domínios de anúncios e rastreamento (pgl.yoyo.org) integrada à camada principal de bloqueio da extensão.</p>
+              </div>
+              <div class="credit-licenses">
+                <a class="lic-pill" href="https://pgl.yoyo.org/adservers/" target="_blank" rel="noopener noreferrer">pgl.yoyo.org</a>
               </div>
             </article>
           </div>
@@ -1409,12 +1420,13 @@
           <span data-i18n="footCredit">Listas de filtros mantidas por</span>
           <a href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener noreferrer">HaGeZi's DNS Blocklists</a>
           (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a>),
-          <a href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy &amp; EasyList Portuguese</a>
+          <a href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy, EasyList PT &amp; Fanboy's Social</a>
           (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a> /
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>)
-          <span data-i18n="footAnd">e</span>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>),
           <a href="https://github.com/uBlockOrigin/uAssets" target="_blank" rel="noopener noreferrer">uBlock Origin uAssets</a>
-          (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a>).
+          (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a>)
+          <span data-i18n="footAnd">e</span>
+          <a href="https://pgl.yoyo.org/adservers/" target="_blank" rel="noopener noreferrer">Peter Lowe's Ad and Tracking Server List</a>.
           <span data-i18n="footIndie">Projeto independente, sem afiliação oficial.</span>
         </p>
       </div>
@@ -1656,9 +1668,11 @@
           cr1Scope: "DNS SHIELD (WINDOWS)",
           cr1Desc: "Base Multi PRO usada no bloqueio local de DNS (IPv4/IPv6) contra anúncios, rastreadores e telemetria no sistema inteiro.",
           cr2Scope: "EXTENSÃO MV3 (NAVEGADOR)",
-          cr2Desc: "Regras de rede (DNR) e filtros cosméticos compilados para bloqueio independente de anúncios globais, rastreadores e sites em português.",
-          cr3Scope: "EXTENSÃO MV3 (AD-RECOVERY)",
-          cr3Desc: "Regras de rede selecionadas compatíveis com Manifest V3 usadas na camada complementar contra domínios de ad-recovery.",
+          cr2Desc: "Regras de rede (DNR) e filtros cosméticos compilados para bloqueio independente de anúncios globais, rastreadores, widgets sociais e sites em português.",
+          cr3Scope: "EXTENSÃO MV3 (PRIVACY & AD-RECOVERY)",
+          cr3Desc: "Regras de rede selecionadas (privacy.txt, filters.txt e quick-fixes.txt) compatíveis com Manifest V3 usadas nas camadas de privacidade e ad-recovery.",
+          cr4Scope: "EXTENSÃO MV3 (ADS CORE)",
+          cr4Desc: "Lista comunitária de domínios de anúncios e rastreamento (pgl.yoyo.org) integrada à camada principal de bloqueio da extensão.",
           crNote: "Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em THIRD_PARTY_LICENSES.txt). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Baixe a Ouroboros Hub gratuitamente",
           dlSub: "Instalador oficial direto do GitHub Releases. Sem propagandas, sem instaladores extras embutidos e sem conta obrigatória.",
@@ -1713,9 +1727,11 @@
           cr1Scope: "DNS SHIELD (WINDOWS)",
           cr1Desc: "Multi PRO list powering local IPv4/IPv6 DNS filtering against ads, trackers, and telemetry across Windows.",
           cr2Scope: "MV3 EXTENSION (BROWSER)",
-          cr2Desc: "Compiled DNR network rules and cosmetic filters for standalone blocking of global ads, trackers, and Portuguese-language sites.",
-          cr3Scope: "MV3 EXTENSION (AD-RECOVERY)",
-          cr3Desc: "Selected Manifest V3-compatible network rules used in the complementary layer targeting ad-recovery domains.",
+          cr2Desc: "Compiled DNR network rules and cosmetic filters for standalone blocking of global ads, trackers, social widgets, and Portuguese-language sites.",
+          cr3Scope: "MV3 EXTENSION (PRIVACY & AD-RECOVERY)",
+          cr3Desc: "Selected Manifest V3-compatible network rules (privacy.txt, filters.txt, and quick-fixes.txt) used in the privacy and ad-recovery layers.",
+          cr4Scope: "MV3 EXTENSION (ADS CORE)",
+          cr4Desc: "Community-maintained ad and tracking domain list (pgl.yoyo.org) integrated into the extension's core blocking layer.",
           crNote: "Compiled rulesets and extension build scripts are distributed under their respective licenses above (included in THIRD_PARTY_LICENSES.txt). Ouroboros Hub is an independent project with no official affiliation with list maintainers.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Download Ouroboros Hub for free",
           dlSub: "Official installer straight from GitHub Releases. No ads, no bundled installers, and no account required.",
