@@ -746,6 +746,8 @@
       font-size: 0.82rem;
       color: var(--text-muted);
     }
+    .credits-note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+    .credits-note a:hover { color: #c7b8ff; }
 
     /* Download + Privacy unified panel */
     .dl-panel {
@@ -1302,8 +1304,8 @@
             </article>
           </div>
 
-          <p class="credits-note" data-i18n="crNote">
-            Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em THIRD_PARTY_LICENSES.txt). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.
+          <p class="credits-note">
+            <span data-i18n="crNotePre">Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em</span> <a class="js-third-party-link" href="https://github.com/Eduardo0w/Ouroboros-Hub/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener noreferrer">THIRD_PARTY_LICENSES.txt</a><span data-i18n="crNotePost">). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.</span>
           </p>
         </div>
       </div>
@@ -1673,7 +1675,8 @@
           cr3Desc: "Regras de rede selecionadas (privacy.txt, filters.txt e quick-fixes.txt) compatíveis com Manifest V3 usadas nas camadas de privacidade e ad-recovery.",
           cr4Scope: "EXTENSÃO MV3 (ADS CORE)",
           cr4Desc: "Lista comunitária de domínios de anúncios e rastreamento (pgl.yoyo.org) integrada à camada principal de bloqueio da extensão.",
-          crNote: "Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em THIRD_PARTY_LICENSES.txt). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.",
+          crNotePre: "Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em",
+          crNotePost: "). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Baixe a Ouroboros Hub gratuitamente",
           dlSub: "Instalador oficial direto do GitHub Releases. Sem propagandas, sem instaladores extras embutidos e sem conta obrigatória.",
           dlBtn: "Baixar Instalador (.exe)", dlNotes: "Ver Releases",
@@ -1732,7 +1735,8 @@
           cr3Desc: "Selected Manifest V3-compatible network rules (privacy.txt, filters.txt, and quick-fixes.txt) used in the privacy and ad-recovery layers.",
           cr4Scope: "MV3 EXTENSION (ADS CORE)",
           cr4Desc: "Community-maintained ad and tracking domain list (pgl.yoyo.org) integrated into the extension's core blocking layer.",
-          crNote: "Compiled rulesets and extension build scripts are distributed under their respective licenses above (included in THIRD_PARTY_LICENSES.txt). Ouroboros Hub is an independent project with no official affiliation with list maintainers.",
+          crNotePre: "Compiled rulesets and extension build scripts are distributed under their respective licenses above (included in",
+          crNotePost: "). Ouroboros Hub is an independent project with no official affiliation with list maintainers.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Download Ouroboros Hub for free",
           dlSub: "Official installer straight from GitHub Releases. No ads, no bundled installers, and no account required.",
           dlBtn: "Download Installer (.exe)", dlNotes: "View Releases",
@@ -1928,6 +1932,7 @@
         var relUrl = repoUrl + "/releases/latest";
         document.querySelectorAll(".js-repo-link").forEach(function (el) { el.href = repoUrl; });
         document.querySelectorAll(".js-license-link").forEach(function (el) { el.href = repoUrl + "/blob/main/LICENSE"; });
+        document.querySelectorAll(".js-third-party-link").forEach(function (el) { el.href = repoUrl + "/blob/main/THIRD_PARTY_LICENSES.txt"; });
         document.querySelectorAll(".js-issues-link").forEach(function (el) { el.href = repoUrl + "/issues"; });
         document.querySelectorAll(".js-dl-link, .js-dl-direct").forEach(function (el) { el.href = relUrl; });
       } catch (e) {}
