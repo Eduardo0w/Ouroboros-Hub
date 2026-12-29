@@ -141,7 +141,7 @@
 - **[uBlock Origin Filter Lists (uAssets)](https://github.com/uBlockOrigin/uAssets)** (`privacy.txt`, `filters.txt`, and `quick-fixes.txt`) — Manifest V3-compatible network rules used in the privacy and *ad-recovery* layers (**[GNU GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)**).
 - **[Peter Lowe's Ad and Tracking Server List](https://pgl.yoyo.org/adservers/)** — community-maintained ad and tracking domain list integrated into the extension's core blocking layer (`ads_core.json`).
 
-**Notice and compliance:** DNS blocklists are downloaded on demand directly from official sources by the user; compiled rulesets and the extension build script follow their respective licenses listed above (also detailed in [`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt). Ouroboros Hub is an independent project and is not affiliated with or officially endorsed by any of the list maintainers.
+**Notice and compliance:** DNS blocklists are downloaded on demand directly from official sources by the user; compiled rulesets and the extension build script follow their respective licenses listed above (also detailed in [`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt)). Ouroboros Hub is an independent project and is not affiliated with or officially endorsed by any of the list maintainers.
 
 ---
 
