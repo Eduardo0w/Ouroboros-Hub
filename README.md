@@ -141,7 +141,7 @@ O **Ouroboros Shield** (motor DNS local e extensão Manifest V3) utiliza listas 
 - **[uBlock Origin Filter Lists (uAssets)](https://github.com/uBlockOrigin/uAssets)** (`privacy.txt`, `filters.txt` e `quick-fixes.txt`) — regras de rede compatíveis com Manifest V3 usadas nas camadas de privacidade e *ad-recovery* (**[GNU GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)**).
 - **[Peter Lowe's Ad and Tracking Server List](https://pgl.yoyo.org/adservers/)** — lista comunitária de domínios de anúncios e rastreamento integrada à camada principal de bloqueio da extensão (`ads_core.json`).
 
-**Aviso e conformidade:** as listas do motor DNS são baixadas sob demanda diretamente das fontes oficiais pelo usuário; os arquivos de regras compilados e o script de conversão da extensão seguem suas respectivas licenças acima (detalhadas também em `[`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt)`). A Ouroboros Hub é um projeto independente e não é afiliada ou oficialmente endossada por nenhum dos mantenedores das listas.
+**Aviso e conformidade:** as listas do motor DNS são baixadas sob demanda diretamente das fontes oficiais pelo usuário; os arquivos de regras compilados e o script de conversão da extensão seguem suas respectivas licenças acima (detalhadas também em [`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt). A Ouroboros Hub é um projeto independente e não é afiliada ou oficialmente endossada por nenhum dos mantenedores das listas.
 
 ---
 
