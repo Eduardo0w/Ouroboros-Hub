@@ -116,7 +116,7 @@
 > **Windows SmartScreen Notice:** as an independent project without a paid code-signing certificate, Windows may display *"Windows protected your PC"* on first launch. Click **More info → Run anyway** and, if you'd like, verify the `SHA-256` hash listed on the Release page before installing:
 >
 > ```powershell
-> Get-FileHash "Ouroboros-Hub_2.7.9_x64-setup.exe" -Algorithm SHA256
+> Get-FileHash "Ouroboros-Hub_2.8.0_x64-setup.exe" -Algorithm SHA256
 > ```
 
 **Requirements:** Windows 10 or Windows 11 (64-bit) and Microsoft Edge WebView2 Runtime (pre-installed on Windows 11).
