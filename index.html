@@ -683,6 +683,9 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
+    .credit-card--wide {
+      grid-column: 1 / -1;
+    }
     .credit-card {
       background: var(--bg-inset);
       border: 1px solid var(--border);
@@ -1302,6 +1305,19 @@
                 <a class="lic-pill" href="https://pgl.yoyo.org/adservers/" target="_blank" rel="noopener noreferrer">pgl.yoyo.org</a>
               </div>
             </article>
+
+            <article class="credit-card credit-card--wide">
+              <div>
+                <span class="credit-scope" data-i18n="cr5Scope">EXTENSÃO MV3 (COOKIES • OPCIONAL, DESLIGADO POR PADRÃO)</span>
+                <a class="credit-title" href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList Cookie List (Fanboy's Cookie Monster)</a>
+                <p class="credit-desc" data-i18n="cr5Desc">Regras de rede compiladas em rules/cookies.json contra banners de cookies e scripts de consentimento (LGPD/GDPR). Vem desativada por padrão para evitar travar rolagem, login ou checkout em alguns sites.</p>
+              </div>
+              <div class="credit-licenses">
+                <a class="lic-pill" href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL-3.0</a>
+                <a class="lic-pill" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>
+                <a class="lic-pill" href="https://secure.fanboy.co.nz/fanboy-cookiemonster.txt" target="_blank" rel="noopener noreferrer">fanboy-cookiemonster.txt</a>
+              </div>
+            </article>
           </div>
 
           <p class="credits-note">
@@ -1422,7 +1438,7 @@
           <span data-i18n="footCredit">Listas de filtros mantidas por</span>
           <a href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener noreferrer">HaGeZi's DNS Blocklists</a>
           (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a>),
-          <a href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy, EasyList PT &amp; Fanboy's Social</a>
+          <a href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList, EasyPrivacy, EasyList PT, Fanboy's Social &amp; EasyList Cookie List</a>
           (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPL-3.0</a> /
           <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>),
           <a href="https://github.com/uBlockOrigin/uAssets" target="_blank" rel="noopener noreferrer">uBlock Origin uAssets</a>
@@ -1675,6 +1691,8 @@
           cr3Desc: "Regras de rede selecionadas (privacy.txt, filters.txt e quick-fixes.txt) compatíveis com Manifest V3 usadas nas camadas de privacidade e ad-recovery.",
           cr4Scope: "EXTENSÃO MV3 (ADS CORE)",
           cr4Desc: "Lista comunitária de domínios de anúncios e rastreamento (pgl.yoyo.org) integrada à camada principal de bloqueio da extensão.",
+          cr5Scope: "EXTENSÃO MV3 (COOKIES • OPCIONAL, DESLIGADO POR PADRÃO)",
+          cr5Desc: "Regras de rede compiladas em rules/cookies.json contra banners de cookies e scripts de consentimento (LGPD/GDPR). Vem desativada por padrão para evitar travar rolagem, login ou checkout em alguns sites.",
           crNotePre: "Os arquivos de regras compilados e o script de conversão da extensão são distribuídos sob suas respectivas licenças acima (inclusas em",
           crNotePost: "). A Ouroboros Hub é um projeto independente, sem afiliação oficial com os mantenedores das listas.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Baixe a Ouroboros Hub gratuitamente",
@@ -1735,6 +1753,8 @@
           cr3Desc: "Selected Manifest V3-compatible network rules (privacy.txt, filters.txt, and quick-fixes.txt) used in the privacy and ad-recovery layers.",
           cr4Scope: "MV3 EXTENSION (ADS CORE)",
           cr4Desc: "Community-maintained ad and tracking domain list (pgl.yoyo.org) integrated into the extension's core blocking layer.",
+          cr5Scope: "MV3 EXTENSION (COOKIES • OPTIONAL, OFF BY DEFAULT)",
+          cr5Desc: "Network rules compiled into rules/cookies.json targeting cookie banners and consent scripts (GDPR/LGPD). Disabled by default to avoid breaking scrolling, login, or checkout on some sites.",
           crNotePre: "Compiled rulesets and extension build scripts are distributed under their respective licenses above (included in",
           crNotePost: "). Ouroboros Hub is an independent project with no official affiliation with list maintainers.",
           dlReq: "Windows 10 / 11 (64-bit)", dlTitle: "Download Ouroboros Hub for free",
