@@ -134,10 +134,14 @@ O **Ouroboros Shield** combina bloqueio a nível de sistema (DNS local em Rust) 
 
 ## Créditos e Listas de Bloqueio
 
-O motor DNS local do **Ouroboros Shield** utiliza listas mantidas por **[HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists)** (incluindo **Multi PRO**), distribuídas sob a licença **GNU GPL-3.0**.
+O **Ouroboros Shield** (motor DNS local e extensão Manifest V3) utiliza listas de filtros mantidas pela comunidade:
 
-- **Projeto oficial:** https://github.com/hagezi/dns-blocklists
-- **Aviso:** as listas são baixadas sob demanda diretamente das fontes oficiais pelo usuário. A Ouroboros Hub é um projeto independente e não é afiliada ou oficialmente endossada pelo autor das listas HaGeZi.
+- **[HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists)** (incluindo **Multi PRO**) — base usada no bloqueio local de DNS (IPv4/IPv6) contra anúncios, rastreadores e telemetria no sistema inteiro (**[GNU GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)**).
+- **[EasyList, EasyPrivacy, EasyList Portuguese & Fanboy's Social Blocking List](https://easylist.to/)** — regras de rede (DNR) e filtros cosméticos compilados na extensão para bloqueio de anúncios globais, rastreadores, widgets sociais e sites em português (**[GNU GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)** / **[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)**).
+- **[uBlock Origin Filter Lists (uAssets)](https://github.com/uBlockOrigin/uAssets)** (`privacy.txt`, `filters.txt` e `quick-fixes.txt`) — regras de rede compatíveis com Manifest V3 usadas nas camadas de privacidade e *ad-recovery* (**[GNU GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)**).
+- **[Peter Lowe's Ad and Tracking Server List](https://pgl.yoyo.org/adservers/)** — lista comunitária de domínios de anúncios e rastreamento integrada à camada principal de bloqueio da extensão (`ads_core.json`).
+
+**Aviso e conformidade:** as listas do motor DNS são baixadas sob demanda diretamente das fontes oficiais pelo usuário; os arquivos de regras compilados e o script de conversão da extensão seguem suas respectivas licenças acima (detalhadas também em `THIRD_PARTY_LICENSES.txt`). A Ouroboros Hub é um projeto independente e não é afiliada ou oficialmente endossada por nenhum dos mantenedores das listas.
 
 ---
 
